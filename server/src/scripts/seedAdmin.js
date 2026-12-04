@@ -19,10 +19,13 @@ export async function ensureSuperAdmin() {
     return created;
   }
 
+  existing.passwordHash = passwordHash;
   existing.role = 'super_admin';
   existing.isActive = true;
+  existing.failedLoginAttempts = 0;
+  existing.lockUntil = undefined;
   await existing.save();
-  console.log(`[SeedAdmin] Super Admin verified: ${existing.email}`);
+  console.log(`[SeedAdmin] Super Admin verified and password synced: ${existing.email}`);
   return existing;
 }
 
