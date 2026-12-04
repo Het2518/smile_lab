@@ -1,0 +1,108 @@
+@import "tailwindcss";
+
+:root {
+  --smile-navy: #0b2a5e;
+  --smile-navy-deep: #06122e;
+  --smile-green: #5bb02a;
+  --smile-green-text: #2f7d12;
+  --smile-cyan: #7fd8ff;
+  --smile-blue: #1f6fd1;
+  --smile-bg: #ffffff;
+  --smile-surface: #f3f5fb;
+  --smile-ink: #0d1530;
+  --smile-soft: #4a5677;
+  --smile-line: #dde2ef;
+  --font-display: 'Red Hat Display', system-ui, -apple-system, sans-serif;
+  --font-body: 'Red Hat Text', system-ui, -apple-system, sans-serif;
+}
+
+:root[data-theme='dark'] {
+  --smile-bg: #070f26;
+  --smile-surface: #0e1a3d;
+  --smile-ink: #e9eefb;
+  --smile-soft: #a9b5d4;
+  --smile-line: #1e2c57;
+  --smile-green-text: #8fd85a;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  background-color: var(--smile-bg);
+  color: var(--smile-ink);
+  font-family: var(--font-body);
+  line-height: 1.6;
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3,
+h4,
+.font-display {
+  font-family: var(--font-display);
+  letter-spacing: -0.02em;
+}
+
+/* News Ticker */
+@keyframes smile-tick {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.smile-ticker-track {
+  display: flex;
+  width: max-content;
+  animation: smile-tick 55s linear infinite;
+}
+
+.smile-ticker:hover .smile-ticker-track,
+.smile-ticker:focus-within .smile-ticker-track {
+  animation-play-state: paused;
+}
+
+/* Gallery Marquee */
+@keyframes smile-slide {
+  to {
+    transform: translateX(calc(-50% - 8px));
+  }
+}
+
+.smile-marquee {
+  mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent);
+}
+
+.smile-marquee-track {
+  display: flex;
+  gap: 16px;
+  width: max-content;
+  animation: smile-slide 46s linear infinite;
+}
+
+.smile-marquee:hover .smile-marquee-track,
+.smile-marquee:focus-within .smile-marquee-track {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .smile-ticker-track,
+  .smile-marquee-track {
+    animation: none;
+  }
+  .smile-marquee {
+    overflow-x: auto;
+    mask-image: none;
+  }
+}
