@@ -3,7 +3,6 @@ import path from 'path';
 import { connectDatabase, disconnectDatabase } from '../config/db.js';
 import { UPLOADS_ROOT } from '../config/env.js';
 import { EventItem } from '../models/EventItem.js';
-import { Facility } from '../models/Facility.js';
 import { HomepageSection } from '../models/HomepageSection.js';
 import { Media } from '../models/Media.js';
 import { NavigationMenu } from '../models/NavigationMenu.js';
@@ -19,45 +18,41 @@ import { ensureSuperAdmin } from './seedAdmin.js';
 const VERIFIED_PUBLICATIONS = [
   {
     category: 'Journal',
-    year: 2025,
+    year: 2026,
     title:
       'Gait Rehabilitation Outcomes with EksoNR: An Exploratory Study Comparing Progressive vs. Non-Progressive Neurological Impairments',
     authors: ['A. Vijayvargiya', 'R. Langan', 'D. Byrne', 'R. Kumar', 'K. Moran'],
     venue: 'Disability and Rehabilitation, Taylor & Francis',
+    doi: '10.1080/09638288.2026.2635931',
     isFeatured: true,
   },
   {
     category: 'Journal',
-    year: 2024,
+    year: 2026,
     title:
-      'Hardware Implementation for Lower Limb Surface EMG Measurement and Analysis using Explainable-AI for Activity Recognition',
-    authors: ['A. Vijayvargiya', 'B. Singh', 'R. Kumar', 'N. Dey'],
-    venue: 'IEEE Transactions on Instrumentation and Measurement',
+      'BAYES-GAIT: A Bayesian Deep Neural Network for Continuous Gait Reference Trajectory Generation Using an Enhanced Loss Function',
+    authors: ['B. Singh', 'A. Vijayvargiya', 'Patel', 'R. Kumar'],
+    venue: 'IEEE Access',
+    doi: '10.1109/ACCESS.2026.3668233',
     isFeatured: true,
   },
   {
     category: 'Journal',
-    year: 2024,
-    title:
-      'PC-GNN: Pearson Correlation-based Graph Neural Network for Recognition of Human Lower Limb Activity using sEMG Signal',
-    authors: ['A. Vijayvargiya', 'R. Kumar', 'P. Sharma'],
-    venue: 'IEEE Transactions on Human-Machine Systems',
-    isFeatured: true,
-  },
-  {
-    category: 'Journal',
-    year: 2021,
-    title: 'A hybrid WD-EEMD sEMG feature extraction technique for lower limb activity recognition',
-    authors: ['A. Vijayvargiya', 'V. Gupta', 'R. Kumar', 'N. Dey', 'J. M. R. S. Tavares'],
-    venue: 'IEEE Sensors Journal, 21(18), 20431–20439',
-    isFeatured: true,
-  },
-  {
-    category: 'Journal',
-    year: 2024,
+    year: 2025,
     title: 'L-SHADE Optimized Learning Framework for sEMG Hand Gesture Recognition',
     authors: ['N. Gehlot', 'A. Vijayvargiya', 'A. Jena', 'R. Kumar'],
-    venue: 'Scientific Reports',
+    venue: 'Scientific Reports, Nature Portfolio',
+    doi: '10.1038/s41598-025-20076-9',
+    isFeatured: true,
+  },
+  {
+    category: 'Conference',
+    year: 2025,
+    title:
+      'Exploring Familiarization Phases to Establish Baseline Sessions in Lower Limb Exoskeleton Therapy for Neurological Patients',
+    authors: ['A. Vijayvargiya', 'R. Langan', 'D. Byrne', 'Reyes', 'Wickham', 'K. Moran'],
+    venue: '47th IEEE EMBS International Conference (EMBC)',
+    isFeatured: true,
   },
   {
     category: 'Journal',
@@ -66,6 +61,27 @@ const VERIFIED_PUBLICATIONS = [
       'S-WD-EEMD: A Hybrid Framework for Imbalanced sEMG Signal Analysis in Diagnosis of Human Knee Abnormality',
     authors: ['A. Vijayvargiya', 'Sinha', 'N. Gehlot', 'A. Jena', 'R. Kumar'],
     venue: 'PLoS One',
+    doi: '10.1371/journal.pone.0301263',
+    isFeatured: true,
+  },
+  {
+    category: 'Journal',
+    year: 2024,
+    title: 'supDQN: Supervised Rewarding Strategy Driven Deep Q-Network for sEMG Signal Decontamination',
+    authors: ['A. Jena', 'N. Gehlot', 'R. Kumar', 'A. Vijayvargiya'],
+    venue: 'IEEE Access',
+    doi: '10.1109/ACCESS.2024.3405572',
+    isFeatured: true,
+  },
+  {
+    category: 'Journal',
+    year: 2023,
+    title:
+      'PC-GNN: Pearson Correlation-based Graph Neural Network for Recognition of Human Lower Limb Activity using sEMG Signal',
+    authors: ['A. Vijayvargiya', 'R. Kumar', 'P. Sharma'],
+    venue: 'IEEE Transactions on Human-Machine Systems, 53(6), 945–954',
+    doi: '10.1109/THMS.2023.3319356',
+    isFeatured: true,
   },
   {
     category: 'Journal',
@@ -76,18 +92,31 @@ const VERIFIED_PUBLICATIONS = [
   },
   {
     category: 'Journal',
-    year: 2024,
-    title: 'supDQN: Supervised Rewarding Strategy Driven Deep Q-Network for sEMG Signal Decontamination',
-    authors: ['A. Jena', 'N. Gehlot', 'R. Kumar', 'A. Vijayvargiya'],
-    venue: 'IEEE Access',
+    year: 2022,
+    title:
+      'Hardware Implementation for Lower Limb Surface EMG Measurement and Analysis using Explainable-AI for Activity Recognition',
+    authors: ['A. Vijayvargiya', 'B. Singh', 'R. Kumar', 'N. Dey'],
+    venue: 'IEEE Transactions on Instrumentation and Measurement',
+    doi: '10.1109/TIM.2022.3198443',
+    isFeatured: true,
   },
   {
     category: 'Journal',
-    year: 2024,
-    title:
-      'BAYES-GAIT: A Bayesian Deep Neural Network for Continuous Gait Reference Trajectory Generation Using an Enhanced Loss Function',
-    authors: ['B. Singh', 'A. Vijayvargiya', 'Patel', 'R. Kumar'],
-    venue: 'IEEE Access',
+    year: 2021,
+    title: 'A hybrid WD-EEMD sEMG feature extraction technique for lower limb activity recognition',
+    authors: ['A. Vijayvargiya', 'V. Gupta', 'R. Kumar', 'N. Dey', 'J. M. R. S. Tavares'],
+    venue: 'IEEE Sensors Journal, 21(18), 20431–20439',
+    doi: '10.1109/JSEN.2021.3095594',
+    isFeatured: true,
+  },
+  {
+    category: 'Journal',
+    year: 2021,
+    title: 'Human knee abnormality detection from imbalanced sEMG data',
+    authors: ['A. Vijayvargiya', 'C. Prakash', 'R. Kumar', 'S. Bansal', 'J. M. R. S. Tavares'],
+    venue: 'Biomedical Signal Processing and Control, 66, 102406',
+    doi: '10.1016/j.bspc.2021.102406',
+    isFeatured: true,
   },
   {
     category: 'Journal',
@@ -102,14 +131,6 @@ const VERIFIED_PUBLICATIONS = [
     title: 'Voting-based 1D CNN model for lower limb activity recognition using sEMG signal',
     authors: ['A. Vijayvargiya', 'Suthar', 'R. Kumar', 'N. Dey'],
     venue: 'Physical and Engineering Sciences in Medicine, Springer',
-  },
-  {
-    category: 'Journal',
-    year: 2021,
-    title: 'Human knee abnormality detection from imbalanced sEMG data',
-    authors: ['A. Vijayvargiya', 'C. Prakash', 'R. Kumar', 'S. Bansal', 'J. M. R. S. Tavares'],
-    venue: 'Biomedical Signal Processing and Control, 66, 102406',
-    isFeatured: true,
   },
   {
     category: 'Journal',
@@ -167,15 +188,6 @@ const VERIFIED_PUBLICATIONS = [
     title: 'Comparative Assessment of Computational Classifiers for Gait Activity Recognition using sEMG signal',
     authors: ['A. Vijayvargiya', 'Dhanka', 'V. Gupta', 'R. Kumar'],
     venue: 'Int. Journal of Biomedical Engineering and Technology, Inderscience',
-  },
-  {
-    category: 'Conference',
-    year: 2025,
-    title:
-      'Exploring Familiarization Phases to Establish Baseline Sessions in Lower Limb Exoskeleton Therapy for Neurological Patients',
-    authors: ['A. Vijayvargiya', 'R. Langan', 'D. Byrne', 'Reyes', 'Wickham', 'K. Moran'],
-    venue: '47th IEEE EMBS International Conference (EMBC)',
-    isFeatured: true,
   },
   {
     category: 'Conference',
@@ -465,7 +477,7 @@ async function seedMediaAssets(adminId) {
       mimeType: 'image/jpeg',
       category: 'gallery',
       altText: 'At the Science Partner Journals (SPJ) booth during IEEE EMBC 2025',
-      caption: 'At the Science Partner Journals (SPJ) booth',
+      caption: 'At the Science Partner Journals (SPJ) booth, IEEE EMBC 2025',
     },
     {
       filename: 'g3.jpg',
@@ -479,7 +491,7 @@ async function seedMediaAssets(adminId) {
       mimeType: 'image/jpeg',
       category: 'gallery',
       altText: 'Testing a wearable EEG headset in the IEEE EMBC exhibition hall',
-      caption: 'Trying a wearable EEG headset in the exhibition hall',
+      caption: 'Testing a wearable EEG headset in the IEEE EMBC exhibition hall',
     },
   ];
 
@@ -529,7 +541,6 @@ export async function runSeed({ clean = false } = {}) {
       Publication.deleteMany({}),
       NewsItem.deleteMany({}),
       EventItem.deleteMany({}),
-      Facility.deleteMany({}),
       Media.deleteMany({}),
     ]);
   }
@@ -564,20 +575,57 @@ export async function runSeed({ clean = false } = {}) {
       },
       hero: {
         heading: 'Signal and Medical Image Learning Lab',
-        subheading: 'SMILe · Dhirubhai Ambani University, Gandhinagar',
+        subheading: 'SMILe Lab · Dhirubhai Ambani University, Gandhinagar',
         description:
-          'We build AI for healthcare: models that read muscle, heart and movement signals and medical images, so that diagnosis and rehabilitation are faster, fairer and easier to explain.',
-        primaryCtaLabel: 'Join the lab',
-        primaryCtaHref: '/contact#join',
-        secondaryCtaLabel: 'Read our work',
-        secondaryCtaHref: '/publications',
+          'We build trustworthy AI for healthcare: decoding muscle, cardiac, neural, and movement signals alongside medical images so clinical diagnosis and rehabilitation are faster, fairer, and explainable.',
+        primaryCtaLabel: 'Openings & Join Us',
+        primaryCtaHref: '/openings',
+        secondaryCtaLabel: 'Research & Projects',
+        secondaryCtaHref: '/research',
         monitorEnabled: true,
-        heroImageUrl: '',
+        heroImageUrl: '/uploads/seed/g3.jpg',
+        slides: [
+          {
+            imageUrl: '/uploads/seed/g3.jpg',
+            title: 'AI for Healthcare, Biosignals & Rehabilitation',
+            caption: '47th IEEE EMBS International Conference (EMBC 2025), Copenhagen, Denmark',
+            ctaLabel: 'Explore Research & Projects',
+            ctaHref: '/research',
+          },
+          {
+            imageUrl: '/uploads/seed/g5.jpg',
+            title: 'Brain-Computer Interfaces & Wearable Sensing',
+            caption: 'Evaluating wearable EEG and multi-channel neuromuscular telemetry systems',
+            ctaLabel: 'View Open Positions',
+            ctaHref: '/openings',
+          },
+          {
+            imageUrl: '/uploads/seed/g4.jpg',
+            title: 'International Research Collaboration',
+            caption: 'SMILE Lab with international biomedical engineering researchers at IEEE EMBC 2025',
+            ctaLabel: 'Meet Our Team',
+            ctaHref: '/people',
+          },
+          {
+            imageUrl: '/uploads/seed/g1.jpg',
+            title: 'National AI & Computational Thinking Initiatives',
+            caption: 'Launch of the CT & AI Curriculum for Classes III–VIII, Vigyan Bhawan, New Delhi (April 2026)',
+            ctaLabel: 'Latest News',
+            ctaHref: '/news',
+          },
+          {
+            imageUrl: '/uploads/seed/g2.jpg',
+            title: 'Translational Biomedical Publications',
+            caption: 'Connecting academic signal intelligence with clinical diagnostics and rehabilitation',
+            ctaLabel: 'Browse Publications',
+            ctaHref: '/publications',
+          },
+        ],
       },
       tickerItems: [
-        'PhD admissions open in AI for Healthcare: up to 2 positions, apply by 30 November 2026',
-        'Congratulations to Deep Manish Bhatt on his paper acceptance at ICVGIP 2026',
-        'Congratulations to Jay Kumar on being selected by Infosys',
+        'PhD admissions open in AI for Healthcare (Winter 2026–27): up to 2 positions, apply by 30 November 2026',
+        'Paper accepted at ICVGIP 2026: Explainable ECG Image Classification through Waveform Reconstruction',
+        'EksoNR Gait Rehabilitation study published in Disability and Rehabilitation (2026)',
       ],
       openingBanner: {
         isActive: true,
@@ -586,13 +634,14 @@ export async function runSeed({ clean = false } = {}) {
         subtitle:
           'Winter 2026–27 · PhD (Regular and Part-Time) · School of Technology, Dhirubhai Ambani University (formerly DA-IICT), Gandhinagar',
         description:
-          'The SMILe Lab invites applications from motivated researchers interested in AI for healthcare and interdisciplinary research.',
+          'The SMILe Lab invites applications from motivated researchers interested in AI for healthcare, biomedical signal processing, BCI, and medical imaging.',
         researchAreas: [
-          'AI and deep learning for biomedical signal processing',
+          'AI and deep learning for biomedical signal processing (sEMG / ECG / EEG)',
           'Motor imagery and brain-computer interfaces (BCI)',
           'EMG-based speech recognition and silent speech interfaces',
+          'Tiny object detection and medical image analysis',
         ],
-        positions: 'Up to 2 PhD scholars',
+        positions: 'Up to 2 PhD scholars (+ M.Tech / B.Tech / Internships)',
         mentor: 'Dr. Ankit Vijayvargiya',
         stipend: '₹35,000/month for the first 2 years, ₹40,000/month for the next 3 years',
         deadlineText: '30 November 2026',
@@ -615,7 +664,7 @@ export async function runSeed({ clean = false } = {}) {
         objectives: [
           'Develop explainable and noise-resilient deep learning pipelines for sEMG, ECG, and EEG signals.',
           'Advance data-driven gait modeling and baseline familiarization protocols for robotic exoskeleton rehabilitation.',
-          'Build clinically interpretable medical imaging diagnostic tools for chest X-rays, MRI, and reconstructed waveform imaging.',
+          'Build clinically interpretable medical imaging and tiny object detection models for clinical screening.',
           'Enable silent speech interfaces, motor imagery BCIs, and assistive human-machine interaction systems.',
         ],
         collaborationNote:
@@ -647,43 +696,43 @@ export async function runSeed({ clean = false } = {}) {
       seo: {
         defaultTitle: 'SMILE Lab — Signal and Medical Image Learning Lab, DAU Gandhinagar',
         defaultDescription:
-          'Official research laboratory website for SMILE Lab at Dhirubhai Ambani University (formerly DA-IICT), led by Dr. Ankit Vijayvargiya. Research in biomedical signal processing, medical imaging, neural rehabilitation, and explainable health AI.',
+          'Official research laboratory website for SMILE Lab at Dhirubhai Ambani University (formerly DA-IICT), led by Dr. Ankit Vijayvargiya.',
         keywords: [
           'SMILE Lab',
           'DAU',
           'DA-IICT',
           'Dr. Ankit Vijayvargiya',
           'Biomedical Signal Processing',
-          'sEMG',
-          'Neural Rehabilitation',
-          'Gait Analysis',
-          'Explainable AI',
+          'HAR',
+          'ECG',
+          'BCI',
+          'Tiny Object Detection',
         ],
       },
     },
     { upsert: true, new: true },
   );
 
-  // 2. Navigation Menus
-  const existingNavCount = await NavigationMenu.countDocuments();
-  if (existingNavCount === 0) {
-    await NavigationMenu.insertMany([
-      { label: 'Home', path: '/', location: 'header', order: 0, isVisible: true },
-      { label: 'About', path: '/about', location: 'header', order: 1, isVisible: true },
-      { label: 'Research', path: '/research', location: 'header', order: 2, isVisible: true },
-      { label: 'People', path: '/people', location: 'header', order: 3, isVisible: true },
-      { label: 'Projects', path: '/projects', location: 'header', order: 4, isVisible: true },
-      { label: 'Publications', path: '/publications', location: 'header', order: 5, isVisible: true },
-      { label: 'News & Events', path: '/news', location: 'header', order: 6, isVisible: true },
-      { label: 'Facilities', path: '/facilities', location: 'header', order: 7, isVisible: true },
-      { label: 'Contact', path: '/contact', location: 'header', order: 8, isVisible: true },
-      { label: 'About Lab', path: '/about', location: 'footer', order: 0, isVisible: true },
-      { label: 'Research Areas', path: '/research', location: 'footer', order: 1, isVisible: true },
-      { label: 'Publications', path: '/publications', location: 'footer', order: 2, isVisible: true },
-      { label: 'People', path: '/people', location: 'footer', order: 3, isVisible: true },
-      { label: 'Contact & Openings', path: '/contact', location: 'footer', order: 4, isVisible: true },
-    ]);
-  }
+  // 2. Navigation Menus (Strict 8-item redesign structure)
+  await NavigationMenu.deleteMany({});
+  await NavigationMenu.insertMany([
+    { label: 'Home', path: '/', location: 'header', order: 0, isVisible: true },
+    { label: 'People', path: '/people', location: 'header', order: 1, isVisible: true },
+    { label: 'Research & Projects', path: '/research', location: 'header', order: 2, isVisible: true },
+    { label: 'Publications', path: '/publications', location: 'header', order: 3, isVisible: true },
+    { label: 'News', path: '/news', location: 'header', order: 4, isVisible: true },
+    { label: 'Activities', path: '/activities', location: 'header', order: 5, isVisible: true },
+    { label: 'Openings', path: '/openings', location: 'header', order: 6, isVisible: true },
+    { label: 'Contact', path: '/contact', location: 'header', order: 7, isVisible: true },
+    { label: 'Home', path: '/', location: 'footer', order: 0, isVisible: true },
+    { label: 'People', path: '/people', location: 'footer', order: 1, isVisible: true },
+    { label: 'Research & Projects', path: '/research', location: 'footer', order: 2, isVisible: true },
+    { label: 'Publications', path: '/publications', location: 'footer', order: 3, isVisible: true },
+    { label: 'News', path: '/news', location: 'footer', order: 4, isVisible: true },
+    { label: 'Activities', path: '/activities', location: 'footer', order: 5, isVisible: true },
+    { label: 'Openings', path: '/openings', location: 'footer', order: 6, isVisible: true },
+    { label: 'Contact', path: '/contact', location: 'footer', order: 7, isVisible: true },
+  ]);
 
   // 3. Homepage Sections
   const defaultSections = [
@@ -691,114 +740,86 @@ export async function runSeed({ clean = false } = {}) {
       key: 'hero',
       sectionType: 'hero',
       title: 'Signal and Medical Image Learning Lab',
-      subtitle: 'SMILe · Dhirubhai Ambani University, Gandhinagar',
-      description:
-        'Live clinical biosignal intelligence, medical imaging, and explainable health AI.',
+      subtitle: 'SMILe Lab · Dhirubhai Ambani University, Gandhinagar',
+      description: 'Full-width slideshow & laboratory identity',
       isEnabled: true,
       order: 0,
       backgroundStyle: 'navy',
     },
     {
-      key: 'research_areas',
-      sectionType: 'research_areas',
-      title: 'Research Areas',
-      subtitle: 'From raw physiological sensors to explainable clinical decision tools',
-      description:
-        'Interdisciplinary research spanning biomedical signal intelligence, medical imaging, neural rehabilitation, and wearable assistive systems.',
+      key: 'about_overview',
+      sectionType: 'custom',
+      title: 'About SMILE Lab',
+      subtitle: 'Vision, Mission & Research Approach',
+      description: 'Integrated laboratory introduction below the hero.',
       isEnabled: true,
       order: 1,
       backgroundStyle: 'default',
-      maxItems: 8,
-      ctaLabel: 'Explore all research areas',
+    },
+    {
+      key: 'research_areas',
+      sectionType: 'research_areas',
+      title: 'Research Themes & Projects',
+      subtitle: 'Focused investigations across HAR, ECG & Biosignals, BCI, and Tiny Object Detection',
+      isEnabled: true,
+      order: 2,
+      backgroundStyle: 'alt',
+      maxItems: 6,
+      ctaLabel: 'Explore Research & Projects',
       ctaHref: '/research',
     },
     {
       key: 'faculty_spotlight',
       sectionType: 'faculty_spotlight',
       title: 'Principal Investigator',
-      subtitle: 'Academic leadership at SMILE Lab, School of Technology, DAU',
-      isEnabled: true,
-      order: 2,
-      backgroundStyle: 'alt',
-      ctaLabel: 'View full faculty profile',
-      ctaHref: '/people/dr-ankit-vijayvargiya',
-    },
-    {
-      key: 'featured_projects',
-      sectionType: 'featured_projects',
-      title: 'Featured Research Projects',
-      subtitle: 'Translational engineering across sEMG hardware, exoskeleton gait therapy, and explainable diagnostics',
+      subtitle: 'School of Technology, Dhirubhai Ambani University (formerly DA-IICT)',
       isEnabled: true,
       order: 3,
       backgroundStyle: 'default',
-      maxItems: 4,
-      ctaLabel: 'View all projects',
-      ctaHref: '/projects',
-    },
-    {
-      key: 'featured_publications',
-      sectionType: 'featured_publications',
-      title: 'Selected Publications',
-      subtitle: 'Peer-reviewed articles across IEEE Transactions, Springer, Elsevier, and international conferences',
-      isEnabled: true,
-      order: 4,
-      backgroundStyle: 'alt',
-      maxItems: 6,
-      ctaLabel: 'Browse full repository',
-      ctaHref: '/publications',
-    },
-    {
-      key: 'team_preview',
-      sectionType: 'team_preview',
-      title: 'Research Team',
-      subtitle: 'M.Tech researchers and faculty working together at DAU Gandhinagar',
-      isEnabled: true,
-      order: 5,
-      backgroundStyle: 'default',
-      maxItems: 6,
-      ctaLabel: 'Meet the full team',
-      ctaHref: '/people',
-    },
-    {
-      key: 'highlights_gallery',
-      sectionType: 'highlights_gallery',
-      title: 'Lab Highlights',
-      subtitle: 'International conferences, national policy launches, and research milestones',
-      isEnabled: true,
-      order: 6,
-      backgroundStyle: 'alt',
-      maxItems: 6,
+      ctaLabel: 'Official Faculty Profile',
+      ctaHref: 'https://daiict.ac.in/faculty/ankit-vijayvargiya',
     },
     {
       key: 'news_and_patents',
       sectionType: 'news_and_patents',
-      title: 'News & Patents',
-      subtitle: 'Latest announcements, awards, and intellectual property',
+      title: 'News, Announcements & Achievements',
+      subtitle: 'Recent milestones, paper acceptances, and lab announcements',
       isEnabled: true,
-      order: 7,
+      order: 4,
+      backgroundStyle: 'alt',
+      maxItems: 6,
+      ctaLabel: 'Open Newsroom',
+      ctaHref: '/news',
+    },
+    {
+      key: 'featured_publications',
+      sectionType: 'featured_publications',
+      title: 'Recent & Highlighted Publications',
+      subtitle: 'Selected peer-reviewed journals and conferences',
+      isEnabled: true,
+      order: 5,
       backgroundStyle: 'default',
       maxItems: 6,
-      ctaLabel: 'All news & events',
-      ctaHref: '/news',
+      ctaLabel: 'Browse All Publications',
+      ctaHref: '/publications',
     },
     {
       key: 'openings_cta',
       sectionType: 'openings_cta',
       title: 'Join SMILE Lab',
-      subtitle: 'PhD, M.Tech, B.Tech thesis projects, and research collaborations',
+      subtitle: 'Openings for PhD, M.Tech, B.Tech thesis projects, and internships',
       isEnabled: true,
-      order: 8,
+      order: 6,
       backgroundStyle: 'navy',
-      ctaLabel: 'Contact & apply',
-      ctaHref: '/contact',
+      ctaLabel: 'View Openings & Apply',
+      ctaHref: '/openings',
     },
   ];
 
-  for (const sec of defaultSections) {
-    await HomepageSection.findOneAndUpdate({ key: sec.key }, sec, { upsert: true, new: true });
-  }
+  await HomepageSection.deleteMany({});
+  await HomepageSection.insertMany(defaultSections);
 
-  // 4. Researchers (Verified PI + M.Tech students with no fabricated info)
+  // 4. Researchers
   const piDoc = await Researcher.findOneAndUpdate(
     { slug: 'dr-ankit-vijayvargiya' },
     {
@@ -815,7 +836,7 @@ export async function runSeed({ clean = false } = {}) {
       shortBio:
         'Assistant Professor at DAU Gandhinagar working on AI for healthcare, biomedical signal processing, neural rehabilitation, gait analysis, and wearable sensor technologies.',
       biography:
-        'Dr. Ankit Vijayvargiya works on AI for health, with a focus on biomedical signal processing and human activity recognition. He earned his PhD at Malaviya National Institute of Technology (MNIT) Jaipur, then held a postdoctoral fellowship in the NeuroInsight Marie Skłodowska-Curie Actions (MSCA) programme at Dublin City University, Ireland, studying data-driven robotic rehabilitation for people with incomplete spinal cord injury. He has also served as a Visiting Researcher at Khalifa University, UAE.\n\nHe has authored more than 50 peer-reviewed publications, holds Indian patents, serves as a reviewer for international scientific journals, and is a Senior Member of IEEE and an Associate Member of the Institution of Engineers (India).',
+        'Dr. Ankit Vijayvargiya works on AI for health, with a focus on biomedical signal processing and human activity recognition. He earned his PhD at MNIT Jaipur, then held a postdoctoral fellowship in the NeuroInsight Marie Skłodowska-Curie Actions (MSCA) programme at Dublin City University, Ireland, studying data-driven robotic rehabilitation for people with incomplete spinal cord injury. He has also served as a Visiting Researcher at Khalifa University, UAE.',
       education: [
         {
           degree: 'Postdoctoral Fellowship (NeuroInsight MSCA)',
@@ -833,30 +854,27 @@ export async function runSeed({ clean = false } = {}) {
         },
         {
           degree: 'B.Tech (Honors) in Electrical Engineering',
-          institution: 'Swami Keshvanand Institute of Technology, Management & Gramothan (SKIT), Jaipur',
+          institution: 'SKIT Jaipur',
           year: '2010',
         },
       ],
       researchInterests: [
         'Biomedical Signal Processing',
-        'Machine Learning & Deep Learning',
-        'Neural Rehabilitation',
-        'Gait Analysis',
-        'Human Activity Recognition',
+        'Human Activity Recognition (HAR)',
+        'ECG & Explainable Health AI',
+        'Brain-Computer Interface (BCI)',
+        'Neural Rehabilitation & Gait Analysis',
         'Wearable Sensor Technologies',
-        'Assistive Healthcare Technologies',
-        'Human-Machine Interaction',
       ],
-      technicalInterests: ['sEMG', 'ECG', 'EEG', 'Explainable AI (XAI)', 'Graph Neural Networks', 'Exoskeleton Robotics'],
+      technicalInterests: ['sEMG', 'ECG', 'EEG', 'Explainable AI', 'Graph Neural Networks', 'Exoskeleton Robotics'],
       currentResearchWork:
-        'Leading the Signal and Medical Image Learning Lab (SMILe Lab) at Dhirubhai Ambani University on explainable biosignal models, robotic gait rehabilitation, and clinical image reconstruction.',
+        'Leading SMILE Lab at Dhirubhai Ambani University on explainable biosignal intelligence, BCI, robotic gait rehabilitation, and medical imaging.',
       teaching: ['Introduction to Programming', 'Object Oriented Programming'],
       achievements: [
-        'Marie Skłodowska-Curie Actions (MSCA) NeuroInsight Postdoctoral Fellow, Dublin City University, Ireland',
+        'Marie Skłodowska-Curie Actions (MSCA) NeuroInsight Postdoctoral Fellow, Dublin City University',
         'Visiting Researcher, Khalifa University, UAE',
         'Best Paper Award, PIECON 2023',
         'Senior Member, IEEE & Associate Member, Institution of Engineers (India)',
-        '50+ peer-reviewed journal and conference publications and multiple Indian patents',
       ],
       links: {
         googleScholar:
@@ -875,12 +893,12 @@ export async function runSeed({ clean = false } = {}) {
       slug: 'het-monpara',
       name: 'Het Monpara',
       category: 'mtech',
-      designation: 'M.Tech Research Student',
+      designation: 'M.Tech Student (Machine Learning)',
       affiliation: 'SMILE Lab, Dhirubhai Ambani University (formerly DA-IICT), Gandhinagar',
       shortBio:
-        'M.Tech student in Machine Learning at DA-IICT / DAU, Gandhinagar focusing on Deep Learning, Computer Vision, NLP, and Full-Stack AI systems.',
+        'M.Tech student in Machine Learning at DAU (formerly DA-IICT), focusing on Deep Learning, Computer Vision, NLP, and Full-Stack AI systems.',
       biography:
-        'Het Monpara is pursuing an M.Tech in Machine Learning at Dhirubhai Ambani University (formerly DA-IICT), Gandhinagar, and is a research student at SMILE Lab. His technical background spans deep learning, computer vision, natural language processing, and full-stack software engineering. Detailed SMILE Lab thesis work and publications can be updated through the Admin CMS.',
+        'Het Monpara is pursuing an M.Tech in Machine Learning at Dhirubhai Ambani University (formerly DA-IICT), Gandhinagar.',
       education: [
         {
           degree: 'M.Tech in Machine Learning (Pursuing)',
@@ -888,13 +906,11 @@ export async function runSeed({ clean = false } = {}) {
         },
       ],
       researchInterests: ['Machine Learning', 'Deep Learning', 'Computer Vision', 'Biomedical AI'],
-      technicalInterests: ['PyTorch', 'Computer Vision', 'NLP', 'Full-Stack Engineering'],
-      currentResearchWork: 'Editable placeholder — M.Tech thesis topic at SMILE Lab can be updated via Admin CMS.',
+      technicalInterests: ['PyTorch', 'Computer Vision', 'NLP', 'Full-Stack Systems'],
       links: {
         github: 'https://github.com/Het2518',
         website: 'https://hetmonpara.in/',
       },
-      batchOrCohort: 'M.Tech Research Team',
       displayOrder: 2,
       isVisible: true,
       isProfileIncomplete: true,
@@ -903,11 +919,11 @@ export async function runSeed({ clean = false } = {}) {
       slug: 'jay-senjaliya',
       name: 'Jay Senjaliya',
       category: 'mtech',
-      designation: 'M.Tech Research Student',
+      designation: 'M.Tech Student',
       affiliation: 'SMILE Lab, Dhirubhai Ambani University (formerly DA-IICT), Gandhinagar',
-      shortBio: 'M.Tech Research Student at SMILE Lab, DAU Gandhinagar. Profile details editable via Admin CMS.',
+      shortBio: 'M.Tech Research Student at SMILE Lab, DAU Gandhinagar.',
       biography:
-        'Jay Senjaliya is an M.Tech Research Student at SMILE Lab, Dhirubhai Ambani University (formerly DA-IICT), Gandhinagar. Academic background, current research work, publications, and external profile links can be added directly by the lab administrator through the CMS.',
+        'Jay Senjaliya is an M.Tech Research Student at SMILE Lab, Dhirubhai Ambani University, Gandhinagar.',
       education: [
         {
           degree: 'M.Tech (Pursuing)',
@@ -916,9 +932,7 @@ export async function runSeed({ clean = false } = {}) {
       ],
       researchInterests: [],
       technicalInterests: [],
-      currentResearchWork: 'Editable placeholder — update current research work in Admin CMS.',
       links: {},
-      batchOrCohort: 'M.Tech Research Team',
       displayOrder: 3,
       isVisible: true,
       isProfileIncomplete: true,
@@ -927,11 +941,11 @@ export async function runSeed({ clean = false } = {}) {
       slug: 'hirak-shah',
       name: 'Hirak Shah',
       category: 'mtech',
-      designation: 'M.Tech Research Student',
+      designation: 'M.Tech Student',
       affiliation: 'SMILE Lab, Dhirubhai Ambani University (formerly DA-IICT), Gandhinagar',
-      shortBio: 'M.Tech Research Student at SMILE Lab, DAU Gandhinagar. Profile details editable via Admin CMS.',
+      shortBio: 'M.Tech Research Student at SMILE Lab, DAU Gandhinagar.',
       biography:
-        'Hirak Shah is an M.Tech Research Student at SMILE Lab, Dhirubhai Ambani University (formerly DA-IICT), Gandhinagar. Academic background, current research work, publications, and external profile links can be added directly by the lab administrator through the CMS.',
+        'Hirak Shah is an M.Tech Research Student at SMILE Lab, Dhirubhai Ambani University, Gandhinagar.',
       education: [
         {
           degree: 'M.Tech (Pursuing)',
@@ -940,9 +954,7 @@ export async function runSeed({ clean = false } = {}) {
       ],
       researchInterests: [],
       technicalInterests: [],
-      currentResearchWork: 'Editable placeholder — update current research work in Admin CMS.',
       links: {},
-      batchOrCohort: 'M.Tech Research Team',
       displayOrder: 4,
       isVisible: true,
       isProfileIncomplete: true,
@@ -951,11 +963,11 @@ export async function runSeed({ clean = false } = {}) {
       slug: 'kathan-shah',
       name: 'Kathan Shah',
       category: 'mtech',
-      designation: 'M.Tech Research Student',
+      designation: 'M.Tech Student',
       affiliation: 'SMILE Lab, Dhirubhai Ambani University (formerly DA-IICT), Gandhinagar',
-      shortBio: 'M.Tech Research Student at SMILE Lab, DAU Gandhinagar. Profile details editable via Admin CMS.',
+      shortBio: 'M.Tech Research Student at SMILE Lab, DAU Gandhinagar.',
       biography:
-        'Kathan Shah is an M.Tech Research Student at SMILE Lab, Dhirubhai Ambani University (formerly DA-IICT), Gandhinagar. Academic background, current research work, publications, and external profile links can be added directly by the lab administrator through the CMS.',
+        'Kathan Shah is an M.Tech Research Student at SMILE Lab, Dhirubhai Ambani University, Gandhinagar.',
       education: [
         {
           degree: 'M.Tech (Pursuing)',
@@ -964,9 +976,7 @@ export async function runSeed({ clean = false } = {}) {
       ],
       researchInterests: [],
       technicalInterests: [],
-      currentResearchWork: 'Editable placeholder — update current research work in Admin CMS.',
       links: {},
-      batchOrCohort: 'M.Tech Research Team',
       displayOrder: 5,
       isVisible: true,
       isProfileIncomplete: true,
@@ -977,480 +987,444 @@ export async function runSeed({ clean = false } = {}) {
     await Researcher.findOneAndUpdate({ slug: st.slug }, st, { upsert: true, new: true });
   }
 
-  // 5. Research Areas (8 verified themes)
+  // 5. Research Areas (Unified Research & Projects pillars)
   const areaData = [
     {
-      slug: 'biomedical-signal-processing',
-      title: 'Biomedical Signal Processing',
-      shortTitle: 'Biosignal Processing',
+      slug: 'human-activity-recognition',
+      title: 'Human Activity Recognition (HAR)',
+      shortTitle: 'HAR',
       summary:
-        'Signal decomposition, denoising, and multi-channel feature extraction for surface EMG, ECG, and EEG recordings.',
+        'Lower-limb locomotion, hand gesture, and fine finger movement classification using surface EMG, graph neural networks, and wearable inertial sensors.',
       introduction:
-        'Physiological signals recorded at the skin surface carry rich neuromuscular and cardiac information but are vulnerable to motion artifacts, powerline interference, and sensor cross-talk.',
+        'Automated recognition of human locomotion and upper-limb gestures powers neuro-prosthetics, ergonomic screening, and assistive rehabilitation robotics.',
       motivation:
-        'Reliable decontamination and interpretable feature representation are foundational before machine learning models can generalize across subjects and clinical hardware.',
+        'Muscle activation signals vary across speeds, inclines, fatigue, and subjects, requiring correlation-aware and explainable models.',
       objectives: [
-        'Design hybrid Wavelet Decomposition and Ensemble Empirical Mode Decomposition (WD-EEMD) pipelines.',
-        'Develop reinforcement-learning-driven decontamination frameworks (supDQN) for sEMG signals.',
-        'Reconstruct diagnostic waveforms from legacy ECG images for explainable clinical review.',
+        'Classify sitting, standing, walking, stair ascent/descent, and ramp locomotion from lower-limb sEMG.',
+        'Model inter-muscle dependencies using Pearson Correlation Graph Neural Networks (PC-GNN).',
+        'Optimize hand gesture and finger movement classification via L-SHADE and XAI feature selection.',
       ],
       methodologies: [
-        'WD-EEMD & S-WD-EEMD hybrid time-frequency decomposition',
-        'Supervised Deep Q-Network (supDQN) signal decontamination',
-        'Hardware-level sEMG acquisition and real-time filtering',
+        'Custom hardware sEMG acquisition & real-time filtering',
+        'Graph Neural Networks (PC-GNN) & Voting 1D-CNNs',
+        'Explainable AI (LIME / sXFS-HGR) feature attribution',
       ],
-      keywords: ['sEMG', 'ECG', 'EEG', 'WD-EEMD', 'Signal Denoising'],
-      iconKey: 'activity',
+      keywords: ['HAR', 'sEMG', 'PC-GNN', 'Hand Gestures', 'Wearable IMU'],
+      iconKey: 'footprints',
       displayOrder: 1,
       researcherIds: [piDoc._id],
       isFeatured: true,
+      isPublished: true,
     },
     {
-      slug: 'machine-learning-deep-learning',
-      title: 'Machine Learning and Deep Learning',
-      shortTitle: 'ML & Explainable AI',
+      slug: 'ecg-and-biomedical-signal-processing',
+      title: 'ECG and Biomedical Signal Processing',
+      shortTitle: 'ECG & Biosignals',
       summary:
-        'Graph neural networks, Bayesian neural models, evolutionary optimization, and LIME/XAI frameworks for clinical intelligence.',
+        'Signal decontamination, hybrid wavelet-EMD decomposition, and explainable ECG waveform reconstruction from clinical paper scans and raw sensors.',
       introduction:
-        'Modern healthcare AI requires architectures that capture inter-channel correlation, handle class imbalance, and explain predictions to clinicians.',
+        'Physiological signals (ECG, sEMG) are routinely corrupted by baseline wander, motion artifacts, or stored only as clinical printout scans.',
       motivation:
-        'Black-box predictions face adoption barriers in medicine; explainable and uncertainty-aware models build clinician trust.',
+        'Extracting clean, calibrated physiological waveforms lets models provide verifiable interval and morphological evidence to clinicians.',
       objectives: [
-        'Construct Pearson Correlation-based Graph Neural Networks (PC-GNN) across multi-muscle sEMG channels.',
-        'Apply LIME and feature-selection fusion frameworks (sXFS-HGR) to expose physiological reasoning.',
-        'Combine CNNs with Learning Vector Quantization and Bayesian inference for medical diagnostics.',
+        'Reconstruct diagnostic 1D ECG waveforms from clinical ECG images for explainable cardiac classification.',
+        'Decontaminate noisy sEMG signals via Supervised Deep Q-Networks (supDQN).',
+        'Apply hybrid WD-EEMD & S-WD-EEMD pipelines for imbalanced neuromuscular datasets.',
       ],
       methodologies: [
-        'Graph Neural Networks (PC-GNN)',
-        'Explainable AI (LIME, SHAP, XAI fusion)',
-        '1D-CNN voting ensembles & Bayesian deep neural networks',
+        'ECG image-to-waveform reconstruction (ICVGIP 2026)',
+        'WD-EEMD & S-WD-EEMD time-frequency decomposition',
+        'supDQN reinforcement-learning signal decontamination',
       ],
-      keywords: ['XAI', 'PC-GNN', '1D CNN', 'LIME', 'Bayesian DL'],
-      iconKey: 'brain',
+      keywords: ['ECG', 'sEMG', 'Waveform Reconstruction', 'WD-EEMD', 'supDQN'],
+      iconKey: 'activity',
       displayOrder: 2,
       researcherIds: [piDoc._id],
       isFeatured: true,
+      isPublished: true,
     },
     {
-      slug: 'human-activity-recognition',
-      title: 'Human Activity Recognition',
-      shortTitle: 'Activity Recognition',
+      slug: 'brain-computer-interface',
+      title: 'Brain-Computer Interface (BCI)',
+      shortTitle: 'BCI & Neuro-AI',
       summary:
-        'Lower-limb locomotion, hand gesture, and fine finger movement classification using sEMG and inertial sensors.',
+        'Motor imagery EEG decoding, silent speech EMG interfaces, and non-invasive neuro-rehabilitation pipelines for assistive communication and control.',
       introduction:
-        'Automated recognition of human locomotion and upper-limb gestures powers prosthetics, ergonomic monitoring, and rehabilitation tracking.',
+        'Brain-Computer Interfaces and neuromuscular silent speech technologies create direct communication and control channels for individuals with motor or speech impairments.',
       motivation:
-        'Accurate recognition across variable speeds, inclines, and subjects remains challenging due to non-stationary muscle activation patterns.',
+        'Low signal-to-noise ratio in scalp EEG and session-to-session variability demand adaptive deep representation learning.',
       objectives: [
-        'Classify sitting, standing, walking, stair ascent/descent, and ramp locomotion from lower-limb sEMG.',
-        'Optimize hand gesture and finger-movement recognition using L-SHADE and XAI feature selection.',
-        'Detect early musculoskeletal disorder risks in industrial operators.',
+        'Develop motor imagery EEG classification pipelines for neuro-rehabilitation and assistive control.',
+        'Investigate surface EMG-based silent speech recognition interfaces.',
+        'Evaluate wearable dry-electrode EEG acquisition in practical environments.',
       ],
       methodologies: [
-        'Multi-channel sEMG + IMU fusion',
-        'Meta-heuristic hyperparameter optimization (L-SHADE)',
-        'Voting-based 1D CNN & graph classifiers',
+        'Motor imagery spectral-spatial EEG representation',
+        'Wearable EEG & neuromuscular signal fusion',
+        'Domain adaptation across subjects and sessions',
       ],
-      keywords: ['HAR', 'Hand Gestures', 'Lower Limb', 'sEMG'],
-      iconKey: 'footprints',
+      keywords: ['BCI', 'Motor Imagery', 'EEG', 'Silent Speech', 'Neuro-AI'],
+      iconKey: 'brain',
+      coverImageUrl: '/uploads/seed/g5.jpg',
       displayOrder: 3,
       researcherIds: [piDoc._id],
       isFeatured: true,
+      isPublished: true,
     },
     {
-      slug: 'wearable-sensor-technologies',
-      title: 'Wearable Sensor Technologies',
-      shortTitle: 'Wearable Sensors',
+      slug: 'tiny-object-detection',
+      title: 'Tiny Object Detection',
+      shortTitle: 'Tiny Object Detection',
       summary:
-        'Embedded sEMG hardware design, smartphone accelerometer/gyroscope sensing, and wearable EEG integration.',
+        'High-precision detection and localization of small-scale anatomical anomalies and fine visual targets in medical and real-world imagery.',
       introduction:
-        'Moving healthcare AI from controlled laboratories to everyday settings depends on compact, low-noise wearable sensor instrumentation.',
+        'Detecting tiny structures—such as subtle lesions, micro-patterns in radiographs, and small visual targets—remains difficult for standard downsampling CNNs.',
       motivation:
-        'Custom hardware co-designed with lightweight AI enables real-time edge inference on wearable and clinical devices.',
+        'Standard deep detectors lose fine spatial detail in early pooling layers, hurting recall on small, clinically critical findings.',
       objectives: [
-        'Build custom hardware instrumentation for lower-limb sEMG measurement with embedded XAI.',
-        'Evaluate smartphone inertial sensors and wearable EEG headsets in realistic acquisition environments.',
+        'Design multi-scale feature preservation and attention modules for small-target localization.',
+        'Improve detection sensitivity in medical radiographs and cluttered visual scenes.',
       ],
       methodologies: [
-        'Custom analog front-end & sEMG acquisition hardware',
-        'Accelerometer and gyroscope sensor fusion',
-        'Edge-compatible feature extraction',
+        'Multi-scale feature pyramid & high-resolution attention fusion',
+        'Lightweight anchor-free / transformer-assisted detection heads',
+        'Explainable region-of-interest localization',
       ],
-      keywords: ['Wearables', 'Hardware sEMG', 'IMU', 'Edge AI'],
-      iconKey: 'cpu',
+      keywords: ['Tiny Object Detection', 'Computer Vision', 'Medical Imaging', 'ROI Localization'],
+      iconKey: 'scan-line',
       displayOrder: 4,
       researcherIds: [piDoc._id],
       isFeatured: true,
+      isPublished: true,
     },
     {
       slug: 'neural-rehabilitation',
-      title: 'Neural Rehabilitation',
-      shortTitle: 'Neural Rehab',
+      title: 'Neural Rehabilitation & Gait Analysis',
+      shortTitle: 'Neural Rehab & Gait',
       summary:
-        'Data-driven robotic exoskeleton therapy (EksoNR) and motor-imagery brain-computer interfaces for neurological recovery.',
+        'Robotic exoskeleton therapy (EksoNR) outcome modeling, continuous gait trajectory synthesis (BAYES-GAIT), and knee abnormality screening.',
       introduction:
-        'Patients recovering from stroke or incomplete spinal cord injury benefit from personalized, adaptive neuro-rehabilitation protocols.',
+        'Data-driven modeling of gait kinematics and robotic assistance empowers clinicians to personalize rehabilitation for neurological patients.',
       motivation:
-        'Quantifying familiarization phases and progression trajectories helps therapists tailor robotic assistance to individual patients.',
+        'Distinguishing early familiarization phases from true motor recovery helps clinicians optimize exoskeleton therapy protocols.',
       objectives: [
-        'Analyze EksoNR exoskeleton gait rehabilitation outcomes in progressive vs. non-progressive neurological impairments.',
-        'Establish data-driven baseline familiarization criteria for robotic therapy sessions.',
-        'Advance motor imagery and BCI pipelines for neuro-motor recovery.',
-      ],
-      methodologies: [
-        'Longitudinal clinical exoskeleton telemetry analysis',
-        'sEMG & kinematic assessment in neuro-rehabilitation',
-        'Motor imagery EEG classification',
-      ],
-      keywords: ['EksoNR', 'BCI', 'Motor Imagery', 'Spinal Cord Injury'],
-      iconKey: 'heart-pulse',
-      displayOrder: 5,
-      researcherIds: [piDoc._id],
-      isFeatured: false,
-    },
-    {
-      slug: 'gait-analysis',
-      title: 'Gait Analysis',
-      shortTitle: 'Gait Analysis',
-      summary:
-        'Imbalanced sEMG knee abnormality diagnosis, continuous joint trajectory synthesis, and biped locomotion modeling.',
-      introduction:
-        'Human gait reflects the coordinated interplay of musculoskeletal and neural systems, revealing subtle biomechanical abnormalities early.',
-      motivation:
-        'Automated detection of knee pathology and synthesis of natural joint trajectories supports both clinical screening and humanoid robotics.',
-      objectives: [
-        'Detect human knee abnormalities from imbalanced sEMG datasets using S-WD-EEMD and deep learning.',
-        'Synthesize continuous gait reference trajectories across varying speeds and inclines using BAYES-GAIT.',
+        'Quantify EksoNR rehabilitation outcomes across progressive vs. non-progressive neurological impairments.',
+        'Synthesize continuous gait reference trajectories across speeds and inclines via Bayesian deep learning.',
       ],
       methodologies: [
         'Bayesian Deep Neural Networks (BAYES-GAIT)',
-        'Variational inference for trajectory generation',
-        'Class-imbalance-aware sEMG classification',
+        'Longitudinal clinical exoskeleton telemetry modeling',
+        'Imbalanced sEMG knee pathology detection',
       ],
-      keywords: ['Gait', 'Knee Abnormality', 'Trajectory Generation', 'Biomechanics'],
-      iconKey: 'scan-line',
-      displayOrder: 6,
+      keywords: ['EksoNR', 'Gait Analysis', 'BAYES-GAIT', 'Exoskeleton'],
+      iconKey: 'heart-pulse',
+      coverImageUrl: '/uploads/seed/g3.jpg',
+      displayOrder: 5,
       researcherIds: [piDoc._id],
-      isFeatured: false,
+      isFeatured: true,
+      isPublished: true,
     },
     {
       slug: 'assistive-healthcare-technologies',
-      title: 'Assistive Healthcare Technologies',
-      shortTitle: 'Assistive Health AI',
+      title: 'Medical Imaging & Explainable Health AI',
+      shortTitle: 'Medical Imaging & XAI',
       summary:
-        'Pediatric chest X-ray screening, explainable chronic kidney risk prediction, and clinical decision support tools.',
+        'Pediatric chest X-ray diagnosis for bronchiolitis and pneumonia, Alzheimer’s MRI comparison, and LIME-based clinical risk scoring.',
       introduction:
-        'Accessible diagnostic screening tools empower clinicians in resource-constrained settings with rapid, interpretable second opinions.',
+        'Accessible AI screening tools must pair strong diagnostic sensitivity with clear visual and feature-level clinical explanations.',
       motivation:
-        'Medical imaging and tabular clinical risk models must balance diagnostic sensitivity with transparent clinical explanations.',
+        'Clinicians require transparent rationale—not opaque probability scores—before acting on automated screening outputs.',
       objectives: [
-        'Classify pediatric chest X-rays for bronchiolitis and pneumonia.',
-        'Develop LIME-based explainable risk prediction models for chronic kidney disease.',
-        'Investigate CNN architectures for COVID-19 and Alzheimer’s disease screening.',
+        'Classify pediatric chest radiographs for bronchiolitis and pneumonia.',
+        'Build LIME-explainable clinical risk models for chronic kidney disease and diagnostic imaging.',
       ],
       methodologies: [
-        'Convolutional Neural Networks & C-LVQ hybrids',
-        'Explainable tabular & imaging risk scoring',
-        'Automated ECG waveform reconstruction from clinical scans',
+        'CNN-LVQ hybrid medical image classification',
+        'LIME & saliency-based clinical explainability',
       ],
-      keywords: ['Chest X-ray', 'MRI', 'Clinical Decision Support', 'Diagnotics'],
+      keywords: ['Chest X-ray', 'XAI', 'LIME', 'Clinical AI'],
       iconKey: 'shield-check',
-      displayOrder: 7,
+      displayOrder: 6,
       researcherIds: [piDoc._id],
-      isFeatured: false,
-    },
-    {
-      slug: 'human-machine-interaction',
-      title: 'Human-Machine Interaction',
-      shortTitle: 'Human-Machine Interaction',
-      summary:
-        'EMG-based silent speech interfaces, robotic manipulator inverse kinematics, and assistive human-robot control.',
-      introduction:
-        'Intuitive bio-signal and kinematic interfaces bridge human intent and robotic actuators for assistive and industrial systems.',
-      motivation:
-        'Translating subtle neuromuscular activity into smooth, low-jerk robotic motion improves safety and user comfort.',
-      objectives: [
-        'Explore EMG-based speech recognition and silent speech interfaces.',
-        'Solve inverse kinematics and jerk minimization for multi-DOF robotic manipulators.',
-      ],
-      methodologies: [
-        'Surface EMG intent decoding',
-        'Deep learning & meta-heuristic inverse kinematics',
-        'Human-robot co-adaptation',
-      ],
-      keywords: ['Silent Speech', 'HMI', 'Robotic Control', 'Prosthetics'],
-      iconKey: 'bot',
-      displayOrder: 8,
-      researcherIds: [piDoc._id],
-      isFeatured: false,
+      isFeatured: true,
+      isPublished: true,
     },
   ];
 
-  const areaDocs = [];
-  for (const area of areaData) {
-    const doc = await ResearchArea.findOneAndUpdate({ slug: area.slug }, area, {
-      upsert: true,
-      new: true,
-    });
-    areaDocs.push(doc);
-  }
-
+  await ResearchArea.deleteMany({});
+  const areaDocs = await ResearchArea.insertMany(areaData);
   const areaBySlug = Object.fromEntries(areaDocs.map((a) => [a.slug, a._id]));
 
-  // 6. Publications (all 55 verified entries)
+  // 6. Publications
+  await Publication.deleteMany({});
   const pubDocs = [];
   for (const p of VERIFIED_PUBLICATIONS) {
     const slug = slugify(`${p.year || 'pub'}-${p.title}`).slice(0, 110);
     const matchedAreas = [];
     const lowerTitle = p.title.toLowerCase();
-    if (lowerTitle.includes('semg') || lowerTitle.includes('ecg')) {
-      matchedAreas.push(areaBySlug['biomedical-signal-processing']);
-    }
-    if (
-      lowerTitle.includes('explainable') ||
-      lowerTitle.includes('xai') ||
-      lowerTitle.includes('lime') ||
-      lowerTitle.includes('gnn') ||
-      lowerTitle.includes('bayesian')
-    ) {
-      matchedAreas.push(areaBySlug['machine-learning-deep-learning']);
-    }
-    if (lowerTitle.includes('activity recognition') || lowerTitle.includes('gesture') || lowerTitle.includes('finger')) {
+    if (lowerTitle.includes('activity recognition') || lowerTitle.includes('gesture') || lowerTitle.includes('finger') || lowerTitle.includes('pc-gnn')) {
       matchedAreas.push(areaBySlug['human-activity-recognition']);
     }
-    if (lowerTitle.includes('hardware') || lowerTitle.includes('sensor') || lowerTitle.includes('smartphone')) {
-      matchedAreas.push(areaBySlug['wearable-sensor-technologies']);
+    if (lowerTitle.includes('semg') || lowerTitle.includes('ecg') || lowerTitle.includes('decontamination') || lowerTitle.includes('wd-eemd')) {
+      matchedAreas.push(areaBySlug['ecg-and-biomedical-signal-processing']);
     }
-    if (lowerTitle.includes('eksonr') || lowerTitle.includes('exoskeleton') || lowerTitle.includes('neurological')) {
+    if (lowerTitle.includes('eksonr') || lowerTitle.includes('exoskeleton') || lowerTitle.includes('gait') || lowerTitle.includes('knee') || lowerTitle.includes('biped')) {
       matchedAreas.push(areaBySlug['neural-rehabilitation']);
     }
-    if (lowerTitle.includes('gait') || lowerTitle.includes('knee') || lowerTitle.includes('biped')) {
-      matchedAreas.push(areaBySlug['gait-analysis']);
-    }
-    if (
-      lowerTitle.includes('x-ray') ||
-      lowerTitle.includes('covid') ||
-      lowerTitle.includes('kidney') ||
-      lowerTitle.includes('alzheimer')
-    ) {
+    if (lowerTitle.includes('x-ray') || lowerTitle.includes('covid') || lowerTitle.includes('kidney') || lowerTitle.includes('alzheimer') || lowerTitle.includes('lime')) {
       matchedAreas.push(areaBySlug['assistive-healthcare-technologies']);
     }
-    if (lowerTitle.includes('robot') || lowerTitle.includes('manipulator')) {
-      matchedAreas.push(areaBySlug['human-machine-interaction']);
-    }
 
-    const doc = await Publication.findOneAndUpdate(
-      { slug },
-      {
-        ...p,
-        slug,
-        highlightAuthor: 'A. Vijayvargiya',
-        researchAreaIds: [...new Set(matchedAreas.filter(Boolean))],
-        researcherIds: [piDoc._id],
-        isPublished: true,
-      },
-      { upsert: true, new: true },
-    );
+    const doc = await Publication.create({
+      ...p,
+      slug,
+      highlightAuthor: 'A. Vijayvargiya',
+      researchAreaIds: [...new Set(matchedAreas.filter(Boolean))],
+      researcherIds: [piDoc._id],
+      isPublished: true,
+    });
     pubDocs.push(doc);
   }
 
-  // 7. Projects (grounded strictly in verified SMILE Lab / PI research)
-  const projectsData = [
+  // 7. Projects (Linked directly to unified Research & Projects categories)
+  await Project.deleteMany({});
+  await Project.insertMany([
     {
-      slug: 'eksonr-robotic-gait-rehabilitation',
-      title: 'Data-Driven Gait Rehabilitation & Baseline Assessment with Robotic Exoskeletons (EksoNR)',
-      status: 'completed',
+      slug: 'hardware-xai-semg-har',
+      title: 'Hardware Implementation & Explainable-AI for Lower-Limb sEMG Human Activity Recognition',
+      status: 'ongoing',
       overview:
-        'Exploratory clinical and machine-learning investigation of EksoNR lower-limb exoskeleton therapy outcomes and familiarization phases across neurological impairments.',
+        'Custom multi-channel surface EMG acquisition hardware integrated with Pearson Correlation Graph Neural Networks (PC-GNN) and LIME/XAI attribution for lower-limb activity recognition.',
       problemStatement:
-        'Establishing reliable baseline sessions during robotic exoskeleton therapy is confounded by patient familiarization effects and differences between progressive and non-progressive neurological conditions.',
+        'Wearable sEMG activity recognition requires low-noise acquisition electronics paired with transparent explanations of muscle channel contributions.',
       objectives: [
-        'Compare EksoNR rehabilitation outcomes across progressive vs. non-progressive neurological cohorts.',
-        'Quantify early familiarization phases to define trustworthy baseline gait assessments.',
+        'Design and validate hardware front-end instrumentation for lower-limb sEMG capture.',
+        'Model inter-channel muscle correlations using PC-GNN.',
+        'Provide clinician-interpretable XAI explanations alongside real-time recognition.',
       ],
       methodology:
-        'Longitudinal kinematic and session telemetry modeling developed during Dr. Vijayvargiya’s NeuroInsight Marie Skłodowska-Curie fellowship at Dublin City University.',
-      technologies: ['EksoNR Telemetry', 'Gait Kinematics', 'Statistical Modeling', 'Python'],
+        'Hardware sEMG front-end co-designed with hybrid WD-EEMD decomposition and graph neural classification.',
+      technologies: ['sEMG Hardware', 'PC-GNN', 'PyTorch', 'Explainable AI', 'WD-EEMD'],
       outcomes: [
-        'Published in Disability and Rehabilitation (Taylor & Francis).',
-        'Presented at the 47th IEEE EMBS International Conference (EMBC 2025), Copenhagen.',
+        'Published in IEEE Transactions on Instrumentation and Measurement and IEEE Transactions on Human-Machine Systems.',
+        'Indian Patent App. 202311008991 granted.',
       ],
-      researchAreaIds: [areaBySlug['neural-rehabilitation'], areaBySlug['gait-analysis']],
+      researchAreaIds: [areaBySlug['human-activity-recognition'], areaBySlug['ecg-and-biomedical-signal-processing']],
       teamIds: [piDoc._id],
-      publicationIds: pubDocs
-        .filter((d) => d.title.includes('EksoNR') || d.title.includes('Familiarization'))
-        .map((d) => d._id),
-      coverImageUrl: '/uploads/seed/g3.jpg',
+      publicationIds: pubDocs.filter((d) => d.title.includes('Hardware Implementation') || d.title.includes('PC-GNN')).map((d) => d._id),
       isFeatured: true,
       isPublished: true,
       displayOrder: 1,
     },
     {
-      slug: 'hardware-xai-semg-lower-limb',
-      title: 'Hardware Implementation & Explainable-AI for Lower-Limb sEMG Activity Recognition',
+      slug: 'explainable-ecg-waveform-reconstruction',
+      title: 'From Pixels to Measurements: Explainable ECG Image Classification via Waveform Reconstruction',
       status: 'ongoing',
       overview:
-        'End-to-end custom sEMG acquisition hardware paired with Pearson Correlation Graph Neural Networks (PC-GNN) and Explainable AI for lower-limb activity and knee abnormality analysis.',
+        'Reconstructing calibrated 1D cardiac lead waveforms from clinical paper/image ECG scans to enable transparent, measurement-grounded cardiac diagnosis.',
       problemStatement:
-        'Clinical adoption of wearable sEMG systems requires both low-noise acquisition hardware and transparent explanations of how individual muscle channels drive activity or abnormality predictions.',
+        'Clinicians frequently work with scanned ECG printouts where standard 2D CNNs cannot expose P-QRS-T interval measurements.',
       objectives: [
-        'Implement custom hardware measurement for multi-channel lower-limb sEMG signals.',
-        'Model inter-muscle dependencies via Pearson Correlation Graph Neural Networks (PC-GNN).',
-        'Integrate LIME/XAI attribution and supDQN signal decontamination.',
+        'Extract and digitize multi-lead ECG traces from clinical image scans.',
+        'Classify cardiac conditions with physiologically verifiable waveform explanations.',
       ],
-      methodology:
-        'Co-design of analog/digital sEMG instrumentation with hybrid WD-EEMD decomposition, reinforcement-learning decontamination, and graph neural architectures.',
-      technologies: ['sEMG Hardware', 'PyTorch', 'Graph Neural Networks', 'XAI / LIME', 'WD-EEMD'],
-      outcomes: [
-        'Published in IEEE Transactions on Instrumentation and Measurement and IEEE Transactions on Human-Machine Systems.',
-        'Indian Patent App. 202311008991 granted for graph-based lower-limb activity identification.',
-      ],
-      researchAreaIds: [
-        areaBySlug['biomedical-signal-processing'],
-        areaBySlug['wearable-sensor-technologies'],
-        areaBySlug['human-activity-recognition'],
-      ],
+      methodology: 'Computer vision grid/trace extraction coupled with 1D signal reconstruction and explainable cardiac classification.',
+      technologies: ['ECG Signal Processing', 'Waveform Reconstruction', 'Computer Vision', 'Explainable AI'],
+      outcomes: ['Paper accepted at ICVGIP 2026.'],
+      researchAreaIds: [areaBySlug['ecg-and-biomedical-signal-processing'], areaBySlug['assistive-healthcare-technologies']],
       teamIds: [piDoc._id],
-      publicationIds: pubDocs
-        .filter((d) => d.title.includes('Hardware Implementation') || d.title.includes('PC-GNN'))
-        .map((d) => d._id),
       isFeatured: true,
       isPublished: true,
       displayOrder: 2,
     },
     {
-      slug: 'explainable-ecg-waveform-reconstruction',
-      title: 'Explainable ECG Image Classification via Waveform Reconstruction',
+      slug: 'bci-motor-imagery-and-silent-speech',
+      title: 'Motor Imagery Brain-Computer Interfaces & EMG Silent Speech Recognition',
       status: 'ongoing',
       overview:
-        'Translating scanned or photographed paper ECGs into reconstructed 1D clinical waveform measurements for transparent and verifiable cardiac abnormality classification.',
+        'Developing non-invasive motor imagery EEG decoding and surface EMG-based silent speech recognition pipelines for neuro-rehabilitation and assistive communication.',
       problemStatement:
-        'In many clinical settings, ECG records remain stored as images or printouts where black-box image classifiers fail to expose physiological intervals and morphological measurements.',
+        'Non-invasive BCI and silent speech systems suffer from cross-session variability and subtle neuromuscular signal overlap.',
       objectives: [
-        'Reconstruct calibrated 1D ECG leads from clinical image scans.',
-        'Provide clinicians with waveform-level explanations alongside automated classification.',
+        'Evaluate wearable EEG acquisition and motor imagery decoding models.',
+        'Develop EMG-based silent speech recognition architectures for assistive HMI.',
       ],
-      methodology:
-        'Computer vision lead extraction combined with signal reconstruction and explainable cardiac classification.',
-      technologies: ['Computer Vision', 'Signal Reconstruction', 'Explainable AI', 'Deep Learning'],
-      outcomes: ['Paper accepted at ICVGIP 2026.'],
-      researchAreaIds: [
-        areaBySlug['biomedical-signal-processing'],
-        areaBySlug['machine-learning-deep-learning'],
-        areaBySlug['assistive-healthcare-technologies'],
-      ],
+      methodology: 'Spectral-spatial EEG feature learning and multi-channel neuromuscular pattern decoding.',
+      technologies: ['Wearable EEG', 'Motor Imagery BCI', 'Silent Speech sEMG', 'Deep Learning'],
+      outcomes: ['Active PhD research track for Winter 2026–27 at SMILE Lab.'],
+      researchAreaIds: [areaBySlug['brain-computer-interface']],
       teamIds: [piDoc._id],
+      coverImageUrl: '/uploads/seed/g5.jpg',
       isFeatured: true,
       isPublished: true,
       displayOrder: 3,
     },
     {
-      slug: 'pediatric-medical-imaging-and-bci',
-      title: 'AI-Enhanced Pediatric Chest X-Ray & Silent Speech / BCI Exploration',
+      slug: 'tiny-object-detection-clinical-vision',
+      title: 'Tiny Object Detection & Small-Scale Anomaly Localization in Visual Diagnostics',
       status: 'ongoing',
       overview:
-        'Active SMILE Lab research investigating pediatric chest X-ray diagnosis, motor imagery brain-computer interfaces (BCI), and EMG-based silent speech recognition.',
+        'High-resolution feature preservation and attention-guided localization for detecting tiny objects and subtle pathological regions in medical and complex imagery.',
       problemStatement:
-        'Expanding accessible healthcare AI across diagnostic radiography and non-invasive neuromuscular communication interfaces.',
+        'Aggressive spatial downsampling in conventional object detectors degrades recall for small-scale lesions and tiny visual targets.',
       objectives: [
-        'Improve pediatric bronchiolitis and pneumonia classification accuracy on chest radiographs.',
-        'Develop motor imagery EEG and silent-speech sEMG decoding pipelines.',
+        'Preserve fine spatial cues across multi-scale feature pyramids.',
+        'Improve localization accuracy on small medical and visual anomalies.',
       ],
-      methodology: 'CNN-LVQ hybrid classifiers, spectral EEG representation, and multi-channel facial/neck sEMG modeling.',
-      technologies: ['CNN', 'BCI / EEG', 'Silent Speech sEMG', 'Medical Imaging'],
-      outcomes: [
-        'Pediatric Chest X-Ray classification published at ICIIP.',
-        'Open PhD track for Winter 2026–27 in BCI and EMG-based silent speech interfaces.',
-      ],
-      researchAreaIds: [
-        areaBySlug['assistive-healthcare-technologies'],
-        areaBySlug['human-machine-interaction'],
-        areaBySlug['neural-rehabilitation'],
-      ],
+      methodology: 'Multi-scale feature fusion, high-resolution attention mechanisms, and lightweight detection heads.',
+      technologies: ['Tiny Object Detection', 'Deep Learning', 'Feature Pyramid Networks', 'Medical Imaging'],
+      outcomes: ['Ongoing SMILE Lab computer vision & medical imaging initiative.'],
+      researchAreaIds: [areaBySlug['tiny-object-detection'], areaBySlug['assistive-healthcare-technologies']],
       teamIds: [piDoc._id],
       isFeatured: true,
       isPublished: true,
       displayOrder: 4,
     },
-  ];
+    {
+      slug: 'eksonr-robotic-gait-rehabilitation',
+      title: 'Data-Driven Gait Rehabilitation & Familiarization Modeling with EksoNR Exoskeletons',
+      status: 'completed',
+      overview:
+        'Exploratory clinical and machine-learning investigation of EksoNR robotic exoskeleton therapy outcomes and familiarization baseline sessions in neurological patients.',
+      problemStatement:
+        'Patient familiarization effects confound early clinical baseline measurements during robotic exoskeleton rehabilitation.',
+      objectives: [
+        'Compare EksoNR outcomes across progressive vs. non-progressive neurological impairments.',
+        'Establish data-driven familiarization criteria for baseline therapy sessions.',
+      ],
+      methodology:
+        'Longitudinal clinical gait telemetry and Bayesian trajectory modeling initiated under the NeuroInsight MSCA fellowship at Dublin City University.',
+      technologies: ['EksoNR Telemetry', 'BAYES-GAIT', 'Gait Kinematics', 'Python'],
+      outcomes: [
+        'Published in Disability and Rehabilitation (2026).',
+        'Presented at 47th IEEE EMBC 2025, Copenhagen.',
+      ],
+      researchAreaIds: [areaBySlug['neural-rehabilitation']],
+      teamIds: [piDoc._id],
+      publicationIds: pubDocs.filter((d) => d.title.includes('EksoNR') || d.title.includes('Familiarization')).map((d) => d._id),
+      coverImageUrl: '/uploads/seed/g3.jpg',
+      isFeatured: true,
+      isPublished: true,
+      displayOrder: 5,
+    },
+  ]);
 
-  for (const proj of projectsData) {
-    await Project.findOneAndUpdate({ slug: proj.slug }, proj, { upsert: true, new: true });
-  }
-
-  // 8. News Items (verified from demo)
-  const newsData = [
+  // 8. News (Announcements, Latest News, Achievements)
+  await NewsItem.deleteMany({});
+  await NewsItem.insertMany([
     {
       slug: 'phd-admissions-winter-2026-27',
       title: 'PhD Admissions Open for Winter 2026–27 in AI for Healthcare',
       type: 'announcement',
       summary:
-        'Up to 2 PhD positions available at SMILe Lab, Dhirubhai Ambani University in biomedical signal AI, BCI, and EMG silent speech interfaces. Apply by 30 November 2026.',
+        'Up to 2 PhD scholar positions available at SMILE Lab, DAU in biomedical signal AI, BCI, and EMG silent speech interfaces. Apply by 30 November 2026.',
       content:
-        'The Signal and Medical Image Learning (SMILe) Lab at the School of Technology, Dhirubhai Ambani University (formerly DA-IICT), invites applications for Regular and Part-Time PhD scholars for Winter 2026–27. Fellowship support: ₹35,000/month for the first 2 years and ₹40,000/month for the next 3 years.',
-      dateLabel: '2026',
-      publishedAt: new Date('2026-10-15'),
+        'Regular and Part-Time PhD positions at School of Technology, Dhirubhai Ambani University (formerly DA-IICT). Stipend: ₹35,000/month (Years 1–2) and ₹40,000/month (Years 3–5).',
+      dateLabel: 'Nov 2026',
+      publishedAt: new Date('2026-10-20'),
       status: 'published',
       isFeatured: true,
-      tags: ['PhD Admissions', 'AI for Healthcare'],
+      tags: ['PhD Admissions', 'Openings'],
+    },
+    {
+      slug: 'mtech-btech-projects-open',
+      title: 'Inviting M.Tech, B.Tech & Summer Research Intern Applications',
+      type: 'announcement',
+      summary:
+        'Applications open via our dedicated Openings portal for semester projects and internships in HAR, ECG, BCI, and Tiny Object Detection.',
+      content:
+        'Interested students with backgrounds in Python, PyTorch, signal processing, or computer vision can apply directly through the Openings page.',
+      dateLabel: '2026',
+      publishedAt: new Date('2026-10-05'),
+      status: 'published',
+      isFeatured: true,
+      tags: ['M.Tech', 'Internships'],
     },
     {
       slug: 'icvgip-2026-ecg-paper-accepted',
-      title: 'Paper Accepted at ICVGIP 2026 on Explainable ECG Image Classification',
+      title: 'Paper Accepted at ICVGIP 2026 on Explainable ECG Waveform Reconstruction',
       type: 'achievement',
       summary:
         'Congratulations to Deep Manish Bhatt on paper acceptance at ICVGIP 2026: “From Pixels to Measurements: Explainable ECG Image Classification through Waveform Reconstruction.”',
       content:
-        'SMILe Lab work on bridging scanned ECG images and physiological waveform measurements has been accepted at ICVGIP 2026.',
+        'Work from SMILE Lab bridging clinical ECG printouts and explainable 1D waveform diagnosis has been accepted at ICVGIP 2026.',
       dateLabel: '2026',
       publishedAt: new Date('2026-09-10'),
       status: 'published',
       isFeatured: true,
-      tags: ['ICVGIP 2026', 'ECG', 'Explainable AI'],
+      tags: ['ICVGIP 2026', 'ECG'],
     },
     {
       slug: 'ct-ai-curriculum-launch-vigyan-bhawan-2026',
-      title: 'Launch of Computational Thinking & AI Curriculum at Vigyan Bhawan, New Delhi',
+      title: 'Launch of National Computational Thinking & AI Curriculum at Vigyan Bhawan',
       type: 'news',
       summary:
-        'Participation in the national launch of the Computational Thinking and Artificial Intelligence (CT & AI) curriculum for Classes III to VIII on 1 April 2026.',
+        'Participation in the launch of the Computational Thinking and Artificial Intelligence (CT & AI) curriculum for Classes III to VIII at Vigyan Bhawan, New Delhi.',
       content:
-        'Held at Vigyan Bhawan, New Delhi on 1 April 2026, marking a milestone in national AI and computational thinking education.',
+        'Held on 1 April 2026 at Vigyan Bhawan, New Delhi, advancing foundational AI education across schools.',
       dateLabel: 'Apr 2026',
       publishedAt: new Date('2026-04-01'),
       status: 'published',
       isFeatured: true,
       coverImageUrl: '/uploads/seed/g1.jpg',
-      tags: ['Education', 'AI Curriculum'],
+      tags: ['Vigyan Bhawan', 'AI Curriculum'],
+    },
+    {
+      slug: 'eksonr-disability-and-rehabilitation-2026',
+      title: 'EksoNR Gait Rehabilitation Outcomes Study Published in Disability and Rehabilitation',
+      type: 'news',
+      summary:
+        'Exploratory study comparing progressive vs. non-progressive neurological impairments in EksoNR robotic therapy published in Taylor & Francis.',
+      content:
+        'Collaborative study from the NeuroInsight MSCA fellowship at Dublin City University.',
+      dateLabel: '2026',
+      publishedAt: new Date('2026-02-15'),
+      status: 'published',
+      isFeatured: true,
+      coverImageUrl: '/uploads/seed/g3.jpg',
+      externalUrl: 'https://doi.org/10.1080/09638288.2026.2635931',
+      tags: ['EksoNR', 'Journal'],
     },
     {
       slug: 'ieee-embc-2025-copenhagen',
-      title: 'Exoskeleton Therapy Research Presented at 47th IEEE EMBC 2025, Copenhagen',
+      title: 'SMILE Lab Presents Exoskeleton Therapy Research at 47th IEEE EMBC 2025',
       type: 'news',
       summary:
-        'Paper on exploring familiarization phases to establish baseline sessions in lower-limb exoskeleton therapy for neurological patients presented at IEEE EMBC 2025.',
+        'Presented research on familiarization phases in lower-limb exoskeleton therapy and explored wearable EEG systems at IEEE EMBC 2025 in Copenhagen.',
       content:
-        'Presented at the 47th Annual International Conference of the IEEE Engineering in Medicine and Biology Society (EMBC), Copenhagen, 14–17 July 2025.',
+        '47th Annual International Conference of the IEEE Engineering in Medicine and Biology Society (EMBC), Copenhagen, 14–17 July 2025.',
       dateLabel: 'Jul 2025',
       publishedAt: new Date('2025-07-16'),
       status: 'published',
       isFeatured: true,
       coverImageUrl: '/uploads/seed/g4.jpg',
-      tags: ['IEEE EMBC', 'Exoskeleton', 'Neuro-rehabilitation'],
+      tags: ['IEEE EMBC', 'Copenhagen'],
     },
     {
-      slug: 'eksonr-disability-and-rehabilitation-2025',
-      title: 'EksoNR Gait Rehabilitation Outcomes Study Published in Disability and Rehabilitation',
-      type: 'research_update',
+      slug: 'scientific-reports-lshade-2025',
+      title: 'sEMG Hand Gesture Recognition Paper Published in Scientific Reports',
+      type: 'achievement',
       summary:
-        'Exploratory study comparing progressive vs. non-progressive neurological impairments from the NeuroInsight MSCA fellowship at Dublin City University.',
-      content:
-        'Published in Disability and Rehabilitation (Taylor & Francis), examining robotic gait rehabilitation metrics across neurological cohorts.',
+        'L-SHADE Optimized Learning Framework for sEMG Hand Gesture Recognition published in Nature Portfolio Scientific Reports (2025).',
+      content: 'DOI: 10.1038/s41598-025-20076-9',
       dateLabel: '2025',
-      publishedAt: new Date('2025-03-01'),
+      publishedAt: new Date('2025-05-01'),
       status: 'published',
       isFeatured: false,
-      tags: ['NeuroInsight', 'EksoNR', 'Journal'],
+      externalUrl: 'https://doi.org/10.1038/s41598-025-20076-9',
+      tags: ['Scientific Reports', 'sEMG'],
+    },
+    {
+      slug: 'jay-kumar-infosys-selection',
+      title: 'Congratulations to Jay Kumar on Selection at Infosys',
+      type: 'achievement',
+      summary: 'Congratulations to Jay Kumar on his industry placement selection by Infosys.',
+      content: 'Student milestone recognized by SMILE Lab.',
+      dateLabel: '2026',
+      publishedAt: new Date('2026-08-20'),
+      status: 'published',
+      isFeatured: false,
+      tags: ['Placement', 'Achievement'],
     },
     {
       slug: 'piecon-2023-best-paper-award',
@@ -1463,7 +1437,7 @@ export async function runSeed({ clean = false } = {}) {
       publishedAt: new Date('2023-06-01'),
       status: 'published',
       isFeatured: false,
-      tags: ['Award', 'PIECON'],
+      tags: ['Best Paper', 'PIECON'],
     },
     {
       slug: 'indian-patent-granted-lower-limb-gnn-2023',
@@ -1471,38 +1445,24 @@ export async function runSeed({ clean = false } = {}) {
       type: 'achievement',
       summary:
         'Indian Patent App. 202311008991 granted for a graph-based machine learning approach to identifying human lower-limb activities.',
-      content: 'Indian Patent App. 202311008991 granted in 2023.',
+      content: 'Indian Patent App. 202311008991 granted.',
       dateLabel: '2023',
       publishedAt: new Date('2023-04-01'),
       status: 'published',
       isFeatured: false,
-      tags: ['Patent', 'GNN', 'sEMG'],
+      tags: ['Patent', 'Granted'],
     },
-  ];
+  ]);
 
-  for (const item of newsData) {
-    await NewsItem.findOneAndUpdate({ slug: item.slug }, item, { upsert: true, new: true });
-  }
-
-  // 9. Events (verified)
-  const eventsData = [
-    {
-      slug: 'icvgip-2026-presentation',
-      title: 'ICVGIP 2026 — Explainable ECG Waveform Reconstruction Paper Presentation',
-      type: 'conference',
-      description:
-        'Presentation of SMILE Lab paper "From Pixels to Measurements: Explainable ECG Image Classification through Waveform Reconstruction".',
-      location: 'ICVGIP 2026',
-      startDate: new Date('2026-12-18'),
-      status: 'published',
-      isFeatured: true,
-    },
+  // 9. Activities (EventItem — Image-based Activities gallery)
+  await EventItem.deleteMany({});
+  await EventItem.insertMany([
     {
       slug: 'ct-ai-curriculum-launch-2026',
-      title: 'National Launch of CT & AI Curriculum for Classes III–VIII',
+      title: 'Launch of Computational Thinking & AI Curriculum (Classes III–VIII)',
       type: 'symposium',
       description:
-        'Dr. Ankit Vijayvargiya participated in the launch of the Computational Thinking and Artificial Intelligence curriculum at Vigyan Bhawan.',
+        'National launch ceremony at Vigyan Bhawan, New Delhi, contributing to school-level AI and computational thinking education.',
       location: 'Vigyan Bhawan, New Delhi',
       startDate: new Date('2026-04-01'),
       status: 'published',
@@ -1511,10 +1471,10 @@ export async function runSeed({ clean = false } = {}) {
     },
     {
       slug: 'ieee-embc-2025-copenhagen-event',
-      title: '47th IEEE Engineering in Medicine and Biology Conference (EMBC 2025)',
+      title: '47th IEEE Engineering in Medicine & Biology Conference (EMBC 2025)',
       type: 'conference',
       description:
-        'Presentation on familiarization phases in lower-limb exoskeleton therapy for neurological patients and exhibition of wearable biosignal technologies.',
+        'Presenting research on lower-limb exoskeleton therapy familiarization phases in Copenhagen, Denmark.',
       location: 'Copenhagen, Denmark',
       startDate: new Date('2025-07-14'),
       endDate: new Date('2025-07-17'),
@@ -1522,64 +1482,45 @@ export async function runSeed({ clean = false } = {}) {
       isFeatured: true,
       coverImageUrl: '/uploads/seed/g3.jpg',
     },
-  ];
+    {
+      slug: 'ieee-embc-research-networking-2025',
+      title: 'International Biomedical Research Collaboration at IEEE EMBC 2025',
+      type: 'conference',
+      description:
+        'Connecting with fellow biomedical engineering researchers and international collaborators during IEEE EMBC 2025.',
+      location: 'Bella Center, Copenhagen',
+      startDate: new Date('2025-07-15'),
+      status: 'published',
+      isFeatured: true,
+      coverImageUrl: '/uploads/seed/g4.jpg',
+    },
+    {
+      slug: 'wearable-eeg-bci-exhibition-2025',
+      title: 'Wearable EEG & Brain-Computer Interface Hardware Exploration',
+      type: 'workshop',
+      description:
+        'Hands-on testing of wireless multi-channel wearable EEG headsets in the exhibition hall.',
+      location: 'IEEE EMBC Exhibition Hall, Copenhagen',
+      startDate: new Date('2025-07-16'),
+      status: 'published',
+      isFeatured: true,
+      coverImageUrl: '/uploads/seed/g5.jpg',
+    },
+    {
+      slug: 'science-partner-journals-booth-2025',
+      title: 'Science Partner Journals (SPJ) Academic Publishing Outreach',
+      type: 'seminar',
+      description:
+        'At the Science Partner Journals (SPJ) booth exploring BMEF, Cyborg and Bionic Systems, and Intelligent Computing.',
+      location: 'Copenhagen, Denmark',
+      startDate: new Date('2025-07-16'),
+      status: 'published',
+      isFeatured: true,
+      coverImageUrl: '/uploads/seed/g2.jpg',
+    },
+  ]);
 
-  for (const ev of eventsData) {
-    await EventItem.findOneAndUpdate({ slug: ev.slug }, ev, { upsert: true, new: true });
-  }
-
-  // 10. Facilities & Infrastructure (factual / CMS-manageable without inventing unverified models)
-  const existingFac = await Facility.countDocuments();
-  if (existingFac === 0) {
-    await Facility.insertMany([
-      {
-        name: 'Biomedical Signal Acquisition & sEMG Instrumentation Setup',
-        category: 'biosignal',
-        description:
-          'Research instrumentation for surface electromyography (sEMG), electrocardiography (ECG), and wearable inertial movement capture supporting lower-limb and hand-gesture experiments.',
-        specifications: [
-          'Multi-channel surface EMG measurement & analog front-end prototyping',
-          'Wearable IMU (accelerometer & gyroscope) synchronization',
-          'Configurable sampling for gait and neuromuscular studies',
-        ],
-        imageUrl: '/uploads/seed/g5.jpg',
-        status: 'available',
-        isPublished: true,
-        displayOrder: 1,
-      },
-      {
-        name: 'Deep Learning & Medical Image Computing Workstations',
-        category: 'computing',
-        description:
-          'Dedicated computing environment at Faculty Block 4, DAU for training graph neural networks, Bayesian gait models, and explainable CNN imaging pipelines.',
-        specifications: [
-          'Deep learning training pipelines (PyTorch / TensorFlow)',
-          'Explainable AI (LIME / SHAP) & signal decomposition (WD-EEMD) toolchains',
-          'Medical radiograph & ECG waveform reconstruction workflows',
-        ],
-        status: 'available',
-        isPublished: true,
-        displayOrder: 2,
-      },
-      {
-        name: 'Collaborative Neuro-Rehabilitation & Exoskeleton Research',
-        category: 'rehabilitation',
-        description:
-          'Collaborative clinical research capabilities built with international partners (including Dublin City University NeuroInsight MSCA network) for robotic exoskeleton gait analysis.',
-        specifications: [
-          'EksoNR clinical gait telemetry analysis',
-          'Baseline familiarization & longitudinal recovery modeling',
-          'Cross-institutional rehabilitation data protocols',
-        ],
-        imageUrl: '/uploads/seed/g4.jpg',
-        status: 'collaborative',
-        isPublished: true,
-        displayOrder: 3,
-      },
-    ]);
-  }
-
-  console.log('[Seed] Successfully seeded SMILE Lab MongoDB database.');
+  console.log('[Seed] Successfully seeded redesigned SMILE Lab database.');
 }
 
 if (process.argv[1] && process.argv[1].endsWith('seed.js')) {

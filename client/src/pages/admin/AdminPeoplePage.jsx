@@ -252,11 +252,13 @@ export function AdminPeoplePage() {
                     className="w-full min-h-[40px] px-3 rounded-lg border border-slate-300 text-sm"
                   >
                     <option value="faculty">Faculty</option>
-                    <option value="mtech">M.Tech Student</option>
+                    <option value="collaborator">Collaborator</option>
                     <option value="phd">PhD Scholar</option>
+                    <option value="mtech">M.Tech Student</option>
+                    <option value="btech">B.Tech Student</option>
+                    <option value="intern">Intern</option>
                     <option value="associate">Research Associate</option>
                     <option value="alumni">Alumni</option>
-                    <option value="collaborator">Collaborator</option>
                   </select>
                 </div>
               </div>
@@ -351,7 +353,7 @@ export function AdminPeoplePage() {
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
                 <input
                   type="text"
                   placeholder="GitHub URL"
@@ -372,10 +374,22 @@ export function AdminPeoplePage() {
                 />
                 <input
                   type="text"
-                  placeholder="Google Scholar URL"
-                  value={form.links.googleScholar || ''}
+                  placeholder="Portfolio / Website URL"
+                  value={form.links.website || ''}
                   onChange={(e) =>
-                    setForm({ ...form, links: { ...form.links, googleScholar: e.target.value } })
+                    setForm({ ...form, links: { ...form.links, website: e.target.value } })
+                  }
+                  className="min-h-[40px] px-3 rounded-lg border border-slate-300 text-sm"
+                />
+                <input
+                  type="text"
+                  placeholder="DAU Faculty Profile URL"
+                  value={form.links.universityProfile || ''}
+                  onChange={(e) =>
+                    setForm({
+                      ...form,
+                      links: { ...form.links, universityProfile: e.target.value },
+                    })
                   }
                   className="min-h-[40px] px-3 rounded-lg border border-slate-300 text-sm"
                 />

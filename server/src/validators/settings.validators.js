@@ -40,6 +40,17 @@ export const websiteSettingsUpdateSchema = z.object({
       secondaryCtaHref: z.string().max(200).trim().optional(),
       monitorEnabled: z.boolean().optional(),
       heroImageUrl: z.string().max(400).trim().optional().or(z.literal('')),
+      slides: z
+        .array(
+          z.object({
+            imageUrl: z.string().min(1).max(400).trim(),
+            title: z.string().max(180).trim().optional().default(''),
+            caption: z.string().max(320).trim().optional().default(''),
+            ctaLabel: z.string().max(60).trim().optional().default(''),
+            ctaHref: z.string().max(200).trim().optional().default(''),
+          }),
+        )
+        .optional(),
     })
     .optional(),
   tickerItems: z.array(z.string().min(2).max(240).trim()).optional(),

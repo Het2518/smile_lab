@@ -9,6 +9,7 @@ import { HomepageSection } from '../models/HomepageSection.js';
 import { Researcher } from '../models/Researcher.js';
 import { Publication } from '../models/Publication.js';
 import { ContactMessage } from '../models/ContactMessage.js';
+import { Application } from '../models/Application.js';
 import { AuditLog } from '../models/AuditLog.js';
 
 const TEST_DB_URI = 'mongodb://127.0.0.1:27017/smile_lab_test';
@@ -270,6 +271,82 @@ describe('SMILE Lab API, Auth, RBAC, Upload Security & Dynamic CMS', () => {
       .send({ orderedIds: reversed });
     expect(reorderRes.status).toBe(200);
     expect(reorderRes.body.data[0]._id).toBe(reversed[0]);
+  });
+
+  it('validates Openings application with PDF magic-byte check, private CV download, and admin status update', async () => {
+    const fakePdf = Buffer.from('not-a-real-pdf');
+    const badApp = await request(app)
+      .post('/api/applications')
+      .field('fullName', 'Candidate One')
+      .field('email', 'candidate@dau.ac.in')
+      .field('phone', '+91 9876543210')
+      .field('institution', 'DAU')
+      .field('degree', 'M.Tech')
+      .field('semesterOrYear', 'Sem 2')
+      .field('areaOfInterest', 'Human Activity Recognition (HAR)')
+      .field('technicalSkills', 'Python, PyTorch')
+      .field('statementOfInterest', 'Interested in wearable sEMG and explainable AI research at SMILE Lab.')
+      .attach('cv', fakePdf, { filename: 'cv.pdf', contentType: 'application/pdf' });
+    expect(badApp.status).toBe(400);
+    expect(badApp.body.error.code).toBe('INVALID_FILE_SIGNATURE');
+
+    const validPdf = Buffer.from('%PDF-1.4\n1 0 obj\n<<>>\nendobj\ntrailer\n<<>>\n%%EOF');
+    const okApp = await request(app)
+      .post('/api/applications')
+      .field('fullName', 'Candidate One')
+      .field('email', 'candidate@dau.ac.in')
+      .field('phone', '+91 9876543210')
+      .field('institution', 'DAU')
+      .field('degree', 'M.Tech')
+      .field('semesterOrYear', 'Sem 2')
+      .field('areaOfInterest', 'Human Activity Recognition (HAR)')
+      .field('technicalSkills', 'Python, PyTorch')
+      .field('statementOfInterest', 'Interested in wearable sEMG and explainable AI research at SMILE Lab.')
+      .attach('cv', validPdf, { filename: 'resume.pdf', contentType: 'application/pdf' });
+    expect(okApp.status).toBe(201);
+    const appId = okApp.body.data.id;
+
+    // Duplicate check
+    const dupApp = await request(app)
+      .post('/api/applications')
+      .field('fullName', 'Candidate One')
+      .field('email', 'candidate@dau.ac.in')
+      .field('phone', '+91 9876543210')
+      .field('institution', 'DAU')
+      .field('degree', 'M.Tech')
+      .field('semesterOrYear', 'Sem 2')
+      .field('areaOfInterest', 'Human Activity Recognition (HAR)')
+      .field('technicalSkills', 'Python, PyTorch')
+      .field('statementOfInterest', 'Interested in wearable sEMG and explainable AI research at SMILE Lab.')
+      .attach('cv', validPdf, { filename: 'resume.pdf', contentType: 'application/pdf' });
+    expect(dupApp.status).toBe(409);
+
+    // Unauthenticated CV download must fail
+    const unauthCv = await request(app).get(`/api/applications/${appId}/cv`);
+    expect(unauthCv.status).toBe(401);
+
+    // Authenticated admin CV download & status update
+    const adminCv = await request(app)
+      .get(`/api/applications/${appId}/cv`)
+      .set('Cookie', superAdminCookies);
+    expect(adminCv.status).toBe(200);
+    expect(adminCv.headers['content-type']).toContain('application/pdf');
+
+    const patchApp = await request(app)
+      .patch(`/api/applications/${appId}`)
+      .set('Cookie', superAdminCookies)
+      .set('X-CSRF-Token', superAdminCsrf)
+      .send({ status: 'Shortlisted', adminRemarks: 'Strong PyTorch background' });
+    expect(patchApp.status).toBe(200);
+    expect(patchApp.body.data.status).toBe('Shortlisted');
+
+    // Clean up
+    const delApp = await request(app)
+      .delete(`/api/applications/${appId}`)
+      .set('Cookie', superAdminCookies)
+      .set('X-CSRF-Token', superAdminCsrf);
+    expect(delApp.status).toBe(200);
+    expect(await Application.countDocuments()).toBe(0);
   });
 
   it('logs out and clears session', async () => {

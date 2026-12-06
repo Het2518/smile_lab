@@ -17,7 +17,7 @@ const optionalUrl = z
 export const researcherSchema = z.object({
   slug: z.string().min(2).max(120).trim().optional(),
   name: z.string().min(2).max(140).trim(),
-  category: z.enum(['faculty', 'mtech', 'phd', 'associate', 'alumni', 'collaborator']),
+  category: z.enum(['faculty', 'collaborator', 'phd', 'mtech', 'btech', 'intern', 'associate', 'alumni']),
   designation: z.string().min(2).max(160).trim(),
   affiliation: z.string().max(200).trim().default('SMILE Lab, DAU Gandhinagar'),
   email: z.string().email().max(160).trim().optional().or(z.literal('')),
@@ -151,17 +151,6 @@ export const eventSchema = z.object({
   status: z.enum(['draft', 'published']).default('published'),
   isFeatured: z.boolean().default(false),
   coverImageUrl: optionalUrl,
-});
-
-export const facilitySchema = z.object({
-  name: z.string().min(2).max(180).trim(),
-  category: z.enum(['biosignal', 'computing', 'rehabilitation', 'imaging', 'workspace']).default('biosignal'),
-  description: z.string().min(5).max(2500).trim(),
-  specifications: z.array(z.string().max(200).trim()).default([]),
-  imageUrl: optionalUrl,
-  status: z.enum(['available', 'in_setup', 'collaborative']).default('available'),
-  isPublished: z.boolean().default(true),
-  displayOrder: z.coerce.number().int().min(0).max(9999).default(0),
 });
 
 export const contactCreateSchema = z.object({

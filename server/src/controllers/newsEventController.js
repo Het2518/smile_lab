@@ -1,6 +1,5 @@
 import { NewsItem } from '../models/NewsItem.js';
 import { EventItem } from '../models/EventItem.js';
-import { Facility } from '../models/Facility.js';
 import { AppError, sendPaginated, sendSuccess } from '../utils/AppError.js';
 import { slugify } from '../utils/sanitize.js';
 import { recordAudit } from '../utils/audit.js';
@@ -205,64 +204,6 @@ export async function deleteEvent(req, res, next) {
       summary: `Deleted event "${deleted.title}"`,
       req,
     });
-    sendSuccess(res, { deleted: true });
-  } catch (err) {
-    next(err);
-  }
-}
-
-export async function listFacilities(req, res, next) {
-  try {
-    const includeDraft = req.query.all === 'true' && Boolean(req.user);
-    const filter = includeDraft ? {} : { isPublished: true };
-    const items = await Facility.find(filter).sort({ displayOrder: 1, name: 1 }).lean();
-    sendSuccess(res, items);
-  } catch (err) {
-    next(err);
-  }
-}
-
-export async function createFacility(req, res, next) {
-  try {
-    const created = await Facility.create(req.body);
-    await recordAudit({
-      actorId: req.user.id,
-      actorEmail: req.user.email,
-      actorRole: req.user.role,
-      action: 'FACILITY_CREATE',
-      entityType: 'Facility',
-      entityId: created._id.toString(),
-      summary: `Created facility "${created.name}"`,
-      req,
-    });
-    sendSuccess(res, created, 201);
-  } catch (err) {
-    next(err);
-  }
-}
-
-export async function updateFacility(req, res, next) {
-  try {
-    const updated = await Facility.findByIdAndUpdate(
-      req.params.id,
-      { $set: req.body },
-      { new: true, runValidators: true },
-    ).lean();
-    if (!updated) {
-      throw new AppError('Facility not found', 404, 'NOT_FOUND');
-    }
-    sendSuccess(res, updated);
-  } catch (err) {
-    next(err);
-  }
-}
-
-export async function deleteFacility(req, res, next) {
-  try {
-    const deleted = await Facility.findByIdAndDelete(req.params.id).lean();
-    if (!deleted) {
-      throw new AppError('Facility not found', 404, 'NOT_FOUND');
-    }
     sendSuccess(res, { deleted: true });
   } catch (err) {
     next(err);

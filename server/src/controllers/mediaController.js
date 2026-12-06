@@ -9,7 +9,6 @@ import { Project } from '../models/Project.js';
 import { Publication } from '../models/Publication.js';
 import { NewsItem } from '../models/NewsItem.js';
 import { EventItem } from '../models/EventItem.js';
-import { Facility } from '../models/Facility.js';
 import { ResearchArea } from '../models/ResearchArea.js';
 import { AppError, sendPaginated, sendSuccess } from '../utils/AppError.js';
 import { validateFileMagicBytes } from '../utils/sanitize.js';
@@ -140,7 +139,6 @@ export async function replaceMedia(req, res, next) {
       Project.updateMany({ coverImageUrl: oldUrl }, { $set: { coverImageUrl: stored.url } }),
       Publication.updateMany({ pdfUrl: oldUrl }, { $set: { pdfUrl: stored.url } }),
       NewsItem.updateMany({ coverImageUrl: oldUrl }, { $set: { coverImageUrl: stored.url } }),
-      Facility.updateMany({ imageUrl: oldUrl }, { $set: { imageUrl: stored.url } }),
     ]);
 
     if (!wasSeed && oldDiskPath) {
@@ -231,7 +229,7 @@ export async function deleteMedia(req, res, next) {
     }
 
     const url = media.url;
-    const [settingsRefs, researcherRefs, projectRefs, pubRefs, newsRefs, eventRefs, facilityRefs, areaRefs] =
+    const [settingsRefs, researcherRefs, projectRefs, pubRefs, newsRefs, eventRefs, areaRefs] =
       await Promise.all([
         WebsiteSettings.countDocuments({ $or: [{ logoUrl: url }, { faviconUrl: url }] }),
         Researcher.countDocuments({ photoUrl: url }),
@@ -239,12 +237,11 @@ export async function deleteMedia(req, res, next) {
         Publication.countDocuments({ pdfUrl: url }),
         NewsItem.countDocuments({ coverImageUrl: url }),
         EventItem.countDocuments({ coverImageUrl: url }),
-        Facility.countDocuments({ imageUrl: url }),
         ResearchArea.countDocuments({ coverImageUrl: url }),
       ]);
 
     const totalRefs =
-      settingsRefs + researcherRefs + projectRefs + pubRefs + newsRefs + eventRefs + facilityRefs + areaRefs;
+      settingsRefs + researcherRefs + projectRefs + pubRefs + newsRefs + eventRefs + areaRefs;
 
     if (totalRefs > 0 && req.query.force !== 'true') {
       throw new AppError(

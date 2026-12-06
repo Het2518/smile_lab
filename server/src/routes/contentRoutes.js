@@ -29,24 +29,19 @@ import {
 } from '../controllers/publicationController.js';
 import {
   createEvent,
-  createFacility,
   createNews,
   deleteEvent,
-  deleteFacility,
   deleteNews,
   getNewsBySlug,
   listEvents,
-  listFacilities,
   listNews,
   updateEvent,
-  updateFacility,
   updateNews,
 } from '../controllers/newsEventController.js';
 import { optionalAuth, requireAuth, requireRole, verifyCsrf } from '../middleware/auth.js';
 import { validateBody, validateObjectIdParam } from '../middleware/validate.js';
 import {
   eventSchema,
-  facilitySchema,
   newsSchema,
   projectSchema,
   publicationSchema,
@@ -174,19 +169,5 @@ router.patch(
   updateEvent,
 );
 router.delete('/events/:id', requireAuth, verifyCsrf, canDelete, validateObjectIdParam(), deleteEvent);
-
-// Facilities
-router.get('/facilities', optionalAuth, listFacilities);
-router.post('/facilities', requireAuth, verifyCsrf, canEdit, validateBody(facilitySchema), createFacility);
-router.patch(
-  '/facilities/:id',
-  requireAuth,
-  verifyCsrf,
-  canEdit,
-  validateObjectIdParam(),
-  validateBody(facilitySchema.partial()),
-  updateFacility,
-);
-router.delete('/facilities/:id', requireAuth, verifyCsrf, canDelete, validateObjectIdParam(), deleteFacility);
 
 export default router;

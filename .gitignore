@@ -23,8 +23,10 @@ client/dist/
 # Uploaded runtime files (keep seed assets)
 server/uploads/images/*
 server/uploads/pdfs/*
+server/uploads/private_cvs/*
 !server/uploads/images/.gitkeep
 !server/uploads/pdfs/.gitkeep
+!server/uploads/private_cvs/.gitkeep
 
 # Logs and OS files
 logs/

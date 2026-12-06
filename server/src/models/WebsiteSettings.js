@@ -34,6 +34,18 @@ const websiteSettingsSchema = new Schema(
       secondaryCtaHref: { type: String, default: '/publications' },
       monitorEnabled: { type: Boolean, default: true },
       heroImageUrl: { type: String },
+      slides: {
+        type: [
+          {
+            imageUrl: { type: String, required: true },
+            title: { type: String, default: '' },
+            caption: { type: String, default: '' },
+            ctaLabel: { type: String, default: '' },
+            ctaHref: { type: String, default: '' },
+          },
+        ],
+        default: [],
+      },
     },
     tickerItems: { type: [String], default: [] },
     openingBanner: {

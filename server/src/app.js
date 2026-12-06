@@ -13,6 +13,7 @@ import { Publication } from './models/Publication.js';
 import { ResearchArea } from './models/ResearchArea.js';
 import { Researcher } from './models/Researcher.js';
 import authRoutes from './routes/authRoutes.js';
+import applicationRoutes from './routes/applicationRoutes.js';
 import contentRoutes from './routes/contentRoutes.js';
 import mediaContactRoutes from './routes/mediaContactRoutes.js';
 import settingsRoutes from './routes/settingsRoutes.js';
@@ -125,13 +126,12 @@ export function createApp() {
     const base = env.CLIENT_URL.replace(/\/$/, '');
     const staticPaths = [
       '/',
-      '/about',
-      '/research',
       '/people',
-      '/projects',
+      '/research',
       '/publications',
       '/news',
-      '/facilities',
+      '/activities',
+      '/openings',
       '/contact',
     ];
     try {
@@ -163,6 +163,7 @@ export function createApp() {
   app.use('/api/auth', authRoutes);
   app.use('/api', settingsRoutes);
   app.use('/api', contentRoutes);
+  app.use('/api', applicationRoutes);
   app.use('/api', mediaContactRoutes);
 
   app.use(notFoundHandler);

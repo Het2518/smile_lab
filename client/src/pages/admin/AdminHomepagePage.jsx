@@ -215,6 +215,93 @@ export function AdminHomepagePage() {
           />
         </div>
 
+        <div className="pt-4 border-t border-slate-200 space-y-3">
+          <div className="flex items-center justify-between">
+            <h3 className="font-bold text-base text-[#0b2a5e]">
+              Homepage Slideshow ({(heroForm.slides || []).length} slides)
+            </h3>
+            <button
+              type="button"
+              onClick={() =>
+                setHeroForm({
+                  ...heroForm,
+                  slides: [
+                    ...(heroForm.slides || []),
+                    {
+                      imageUrl: '/uploads/seed/g1.jpg',
+                      title: 'New Slide',
+                      caption: '',
+                      ctaLabel: 'Learn More',
+                      ctaHref: '/research',
+                    },
+                  ],
+                })
+              }
+              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#0b2a5e] text-white text-xs font-semibold cursor-pointer"
+            >
+              <Plus className="w-3.5 h-3.5" /> Add Slide
+            </button>
+          </div>
+          <div className="space-y-3">
+            {(heroForm.slides || []).map((slide, sIdx) => (
+              <div
+                key={sIdx}
+                className="rounded-xl border border-slate-200 bg-slate-50 p-4 space-y-3"
+              >
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-bold uppercase text-slate-600">
+                    Slide #{sIdx + 1}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setHeroForm({
+                        ...heroForm,
+                        slides: heroForm.slides.filter((_, idx) => idx !== sIdx),
+                      })
+                    }
+                    className="text-xs text-rose-600 hover:underline cursor-pointer"
+                  >
+                    Remove
+                  </button>
+                </div>
+                <MediaPicker
+                  label="Slide Image"
+                  value={slide.imageUrl || ''}
+                  onChange={(url) => {
+                    const next = [...heroForm.slides];
+                    next[sIdx] = { ...next[sIdx], imageUrl: url };
+                    setHeroForm({ ...heroForm, slides: next });
+                  }}
+                  category="gallery"
+                />
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <input
+                    placeholder="Slide Title"
+                    value={slide.title || ''}
+                    onChange={(e) => {
+                      const next = [...heroForm.slides];
+                      next[sIdx] = { ...next[sIdx], title: e.target.value };
+                      setHeroForm({ ...heroForm, slides: next });
+                    }}
+                    className="min-h-[38px] px-3 rounded-lg border border-slate-300 bg-white text-sm"
+                  />
+                  <input
+                    placeholder="Slide Caption"
+                    value={slide.caption || ''}
+                    onChange={(e) => {
+                      const next = [...heroForm.slides];
+                      next[sIdx] = { ...next[sIdx], caption: e.target.value };
+                      setHeroForm({ ...heroForm, slides: next });
+                    }}
+                    className="min-h-[38px] px-3 rounded-lg border border-slate-300 bg-white text-sm"
+                  />
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+
         <div className="pt-4 border-t border-slate-200 space-y-4">
           <div className="flex items-center justify-between">
             <h3 className="font-bold text-base text-[#0b2a5e]">Openings Banner</h3>

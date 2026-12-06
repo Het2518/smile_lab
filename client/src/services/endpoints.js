@@ -13,8 +13,13 @@ export const publicApi = {
   getNews: (params) => api.get('/news', { params }).then((r) => r.data),
   getNewsBySlug: (slug) => api.get(`/news/${slug}`).then((r) => r.data.data),
   getEvents: (params) => api.get('/events', { params }).then((r) => r.data.data),
-  getFacilities: (params) => api.get('/facilities', { params }).then((r) => r.data.data),
   submitContact: (payload) => api.post('/contact', payload).then((r) => r.data),
+  submitApplication: (formData) =>
+    api
+      .post('/applications', formData, {
+        headers: { 'Content-Type': 'multipart/form-data' },
+      })
+      .then((r) => r.data),
 };
 
 export const adminApi = {
@@ -64,17 +69,13 @@ export const adminApi = {
     api.patch(`/publications/${id}`, payload).then((r) => r.data.data),
   deletePublication: (id) => api.delete(`/publications/${id}`).then((r) => r.data),
 
-  // News, Events, Facilities
+  // News & Activities (Events)
   createNews: (payload) => api.post('/news', payload).then((r) => r.data.data),
   updateNews: (id, payload) => api.patch(`/news/${id}`, payload).then((r) => r.data.data),
   deleteNews: (id) => api.delete(`/news/${id}`).then((r) => r.data),
   createEvent: (payload) => api.post('/events', payload).then((r) => r.data.data),
   updateEvent: (id, payload) => api.patch(`/events/${id}`, payload).then((r) => r.data.data),
   deleteEvent: (id) => api.delete(`/events/${id}`).then((r) => r.data),
-  createFacility: (payload) => api.post('/facilities', payload).then((r) => r.data.data),
-  updateFacility: (id, payload) =>
-    api.patch(`/facilities/${id}`, payload).then((r) => r.data.data),
-  deleteFacility: (id) => api.delete(`/facilities/${id}`).then((r) => r.data),
 
   // Media
   getMedia: (params) => api.get('/media', { params }).then((r) => r.data),
@@ -103,6 +104,15 @@ export const adminApi = {
   getMessages: (params) => api.get('/contact', { params }).then((r) => r.data),
   updateMessage: (id, payload) => api.patch(`/contact/${id}`, payload).then((r) => r.data.data),
   deleteMessage: (id) => api.delete(`/contact/${id}`).then((r) => r.data),
+
+  // Openings Applications
+  getApplications: (params) => api.get('/applications', { params }).then((r) => r.data),
+  getApplication: (id) => api.get(`/applications/${id}`).then((r) => r.data.data),
+  downloadApplicationCv: (id) =>
+    api.get(`/applications/${id}/cv`, { responseType: 'blob' }).then((r) => r.data),
+  updateApplication: (id, payload) =>
+    api.patch(`/applications/${id}`, payload).then((r) => r.data.data),
+  deleteApplication: (id) => api.delete(`/applications/${id}`).then((r) => r.data),
 
   // Users & Audit Logs
   getUsers: () => api.get('/auth/users').then((r) => r.data.data),

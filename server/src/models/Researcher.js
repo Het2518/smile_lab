@@ -18,7 +18,7 @@ const researcherSchema = new Schema(
     name: { type: String, required: true, trim: true, maxlength: 140 },
     category: {
       type: String,
-      enum: ['faculty', 'mtech', 'phd', 'associate', 'alumni', 'collaborator'],
+      enum: ['faculty', 'collaborator', 'phd', 'mtech', 'btech', 'intern', 'associate', 'alumni'],
       required: true,
     },
     designation: { type: String, required: true, trim: true },

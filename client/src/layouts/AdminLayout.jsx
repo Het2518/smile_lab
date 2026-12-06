@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, NavLink, Navigate, Outlet, useLocation } from 'react-router-dom';
 import {
   BookOpen,
+  Briefcase,
   Compass,
   ExternalLink,
   FolderGit2,
@@ -25,10 +26,11 @@ const NAV_ITEMS = [
   { to: '/admin', label: 'Overview', icon: LayoutDashboard, end: true },
   { to: '/admin/homepage', label: 'Homepage & Hero', icon: Home, roles: ['super_admin', 'admin'] },
   { to: '/admin/people', label: 'People & Team', icon: Users },
-  { to: '/admin/research', label: 'Research & Facilities', icon: Compass },
+  { to: '/admin/research', label: 'Research Themes', icon: Compass },
   { to: '/admin/projects', label: 'Projects', icon: FolderGit2 },
   { to: '/admin/publications', label: 'Publications', icon: BookOpen },
-  { to: '/admin/news', label: 'News & Events', icon: Newspaper },
+  { to: '/admin/news', label: 'News & Activities', icon: Newspaper },
+  { to: '/admin/applications', label: 'Applications', icon: Briefcase },
   { to: '/admin/media', label: 'Media Library', icon: Image },
   { to: '/admin/messages', label: 'Inquiries', icon: Mail },
   { to: '/admin/settings', label: 'Theme & Settings', icon: Palette, roles: ['super_admin', 'admin'] },

@@ -34,7 +34,7 @@ export async function connectDatabase(uri = env.MONGODB_URI) {
   const opts = {
     maxPoolSize: 20,
     minPoolSize: 2,
-    serverSelectionTimeoutMS: 6000,
+    serverSelectionTimeoutMS: 15000,
     socketTimeoutMS: 45000,
   };
 

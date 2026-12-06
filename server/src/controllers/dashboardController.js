@@ -5,6 +5,7 @@ import { Publication } from '../models/Publication.js';
 import { NewsItem } from '../models/NewsItem.js';
 import { EventItem } from '../models/EventItem.js';
 import { ContactMessage } from '../models/ContactMessage.js';
+import { Application } from '../models/Application.js';
 import { Media } from '../models/Media.js';
 import { AuditLog } from '../models/AuditLog.js';
 import { sendSuccess } from '../utils/AppError.js';
@@ -24,6 +25,8 @@ export async function getDashboardOverview(_req, res, next) {
       totalEvents,
       unreadMessages,
       totalMessages,
+      totalApplications,
+      pendingApplications,
       mediaCount,
       recentAuditLogs,
       recentMessages,
@@ -41,6 +44,8 @@ export async function getDashboardOverview(_req, res, next) {
       EventItem.countDocuments(),
       ContactMessage.countDocuments({ status: 'unread' }),
       ContactMessage.countDocuments(),
+      Application.countDocuments(),
+      Application.countDocuments({ status: 'Pending' }),
       Media.countDocuments(),
       AuditLog.find().sort({ createdAt: -1 }).limit(10).lean(),
       ContactMessage.find().sort({ createdAt: -1 }).limit(5).lean(),
@@ -65,6 +70,8 @@ export async function getDashboardOverview(_req, res, next) {
         totalEvents,
         unreadMessages,
         totalMessages,
+        totalApplications,
+        pendingApplications,
         mediaCount,
       },
       publicationsByCategory,

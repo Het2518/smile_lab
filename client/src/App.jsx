@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react';
-import { BrowserRouter, Link, Route, Routes } from 'react-router-dom';
+import { BrowserRouter, Link, Navigate, Route, Routes } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { ErrorBoundary } from './components/ErrorBoundary.jsx';
 import { PageSkeleton } from './components/Skeleton.jsx';
@@ -9,29 +9,16 @@ import { ToastProvider } from './context/ToastContext.jsx';
 import { PublicLayout } from './layouts/PublicLayout.jsx';
 import { HomePage } from './pages/public/HomePage.jsx';
 
-// Lazy-loaded public routes for optimal bundle splitting
-const AboutPage = lazy(() =>
-  import('./pages/public/AboutPage.jsx').then((m) => ({ default: m.AboutPage })),
-);
-const ResearchAreasPage = lazy(() =>
-  import('./pages/public/ResearchAreasPage.jsx').then((m) => ({ default: m.ResearchAreasPage })),
-);
-const ResearchAreaDetailPage = lazy(() =>
-  import('./pages/public/ResearchAreaDetailPage.jsx').then((m) => ({
-    default: m.ResearchAreaDetailPage,
-  })),
-);
 const PeoplePage = lazy(() =>
   import('./pages/public/PeoplePage.jsx').then((m) => ({ default: m.PeoplePage })),
 );
 const PersonProfilePage = lazy(() =>
   import('./pages/public/PersonProfilePage.jsx').then((m) => ({ default: m.PersonProfilePage })),
 );
-const ProjectsPage = lazy(() =>
-  import('./pages/public/ProjectsPage.jsx').then((m) => ({ default: m.ProjectsPage })),
-);
-const ProjectDetailPage = lazy(() =>
-  import('./pages/public/ProjectDetailPage.jsx').then((m) => ({ default: m.ProjectDetailPage })),
+const ResearchUnifiedPage = lazy(() =>
+  import('./pages/public/ResearchUnifiedPage.jsx').then((m) => ({
+    default: m.ResearchUnifiedPage,
+  })),
 );
 const PublicationsPage = lazy(() =>
   import('./pages/public/PublicationsPage.jsx').then((m) => ({ default: m.PublicationsPage })),
@@ -39,8 +26,11 @@ const PublicationsPage = lazy(() =>
 const NewsEventsPage = lazy(() =>
   import('./pages/public/NewsEventsPage.jsx').then((m) => ({ default: m.NewsEventsPage })),
 );
-const FacilitiesPage = lazy(() =>
-  import('./pages/public/FacilitiesPage.jsx').then((m) => ({ default: m.FacilitiesPage })),
+const ActivitiesPage = lazy(() =>
+  import('./pages/public/ActivitiesPage.jsx').then((m) => ({ default: m.ActivitiesPage })),
+);
+const OpeningsPage = lazy(() =>
+  import('./pages/public/OpeningsPage.jsx').then((m) => ({ default: m.OpeningsPage })),
 );
 const ContactPage = lazy(() =>
   import('./pages/public/ContactPage.jsx').then((m) => ({ default: m.ContactPage })),
@@ -76,6 +66,11 @@ const AdminPublicationsPage = lazy(() =>
 const AdminNewsEventsPage = lazy(() =>
   import('./pages/admin/AdminNewsEventsPage.jsx').then((m) => ({
     default: m.AdminNewsEventsPage,
+  })),
+);
+const AdminApplicationsPage = lazy(() =>
+  import('./pages/admin/AdminApplicationsPage.jsx').then((m) => ({
+    default: m.AdminApplicationsPage,
   })),
 );
 const AdminMediaPage = lazy(() =>
@@ -125,20 +120,20 @@ export function App() {
               <BrowserRouter>
                 <Suspense fallback={<PageSkeleton />}>
                   <Routes>
-                    {/* Public Routes */}
+                    {/* Public Routes (Strict 8-section architecture) */}
                     <Route element={<PublicLayout />}>
                       <Route path="/" element={<HomePage />} />
-                      <Route path="/about" element={<AboutPage />} />
-                      <Route path="/research" element={<ResearchAreasPage />} />
-                      <Route path="/research/:slug" element={<ResearchAreaDetailPage />} />
                       <Route path="/people" element={<PeoplePage />} />
                       <Route path="/people/:slug" element={<PersonProfilePage />} />
-                      <Route path="/projects" element={<ProjectsPage />} />
-                      <Route path="/projects/:slug" element={<ProjectDetailPage />} />
+                      <Route path="/research" element={<ResearchUnifiedPage />} />
                       <Route path="/publications" element={<PublicationsPage />} />
                       <Route path="/news" element={<NewsEventsPage />} />
-                      <Route path="/facilities" element={<FacilitiesPage />} />
+                      <Route path="/activities" element={<ActivitiesPage />} />
+                      <Route path="/openings" element={<OpeningsPage />} />
                       <Route path="/contact" element={<ContactPage />} />
+                      {/* Clean redirects for legacy merged URLs */}
+                      <Route path="/about" element={<Navigate to="/" replace />} />
+                      <Route path="/projects" element={<Navigate to="/research" replace />} />
                       <Route path="*" element={<NotFoundPage />} />
                     </Route>
 
@@ -152,6 +147,7 @@ export function App() {
                       <Route path="projects" element={<AdminProjectsPage />} />
                       <Route path="publications" element={<AdminPublicationsPage />} />
                       <Route path="news" element={<AdminNewsEventsPage />} />
+                      <Route path="applications" element={<AdminApplicationsPage />} />
                       <Route path="media" element={<AdminMediaPage />} />
                       <Route path="messages" element={<AdminMessagesPage />} />
                       <Route path="settings" element={<AdminSettingsPage />} />

@@ -4,32 +4,48 @@ import { Menu, Moon, Sun, X, ShieldCheck, ArrowUp } from 'lucide-react';
 import { useBootstrap } from '../context/BootstrapContext.jsx';
 import { resolveAssetUrl } from '../services/api.js';
 
+const DEFAULT_NAV = [
+  { label: 'Home', path: '/' },
+  { label: 'People', path: '/people' },
+  { label: 'Research & Projects', path: '/research' },
+  { label: 'Publications', path: '/publications' },
+  { label: 'News', path: '/news' },
+  { label: 'Activities', path: '/activities' },
+  { label: 'Openings', path: '/openings' },
+  { label: 'Contact', path: '/contact' },
+];
+
 export function PublicLayout() {
   const { bootstrap, themeMode, toggleTheme } = useBootstrap();
   const [mobileOpen, setMobileOpen] = useState(false);
 
   const settings = bootstrap?.settings;
-  const headerNav = bootstrap?.navigation?.header || [
-    { label: 'Home', path: '/' },
-    { label: 'About', path: '/about' },
-    { label: 'Research', path: '/research' },
-    { label: 'People', path: '/people' },
-    { label: 'Projects', path: '/projects' },
-    { label: 'Publications', path: '/publications' },
-    { label: 'News & Events', path: '/news' },
-    { label: 'Facilities', path: '/facilities' },
-    { label: 'Contact', path: '/contact' },
-  ];
-  const footerNav = bootstrap?.navigation?.footer || [];
+  const rawHeaderNav = bootstrap?.navigation?.header || [];
+  // Filter out legacy /about, /projects, /facilities links if an old DB hasn't been re-seeded yet
+  const filteredNav = rawHeaderNav.filter(
+    (n) => !['/about', '/projects', '/facilities'].includes(n.path),
+  );
+  const headerNav = filteredNav.length > 0 ? filteredNav : DEFAULT_NAV;
+
+  const rawFooterNav = bootstrap?.navigation?.footer || [];
+  const filteredFooter = rawFooterNav.filter(
+    (n) => !['/about', '/projects', '/facilities'].includes(n.path),
+  );
+  const footerNav = filteredFooter.length > 0 ? filteredFooter : DEFAULT_NAV;
+
   const tickerItems = settings?.tickerItems || [];
   const logoSrc = resolveAssetUrl(settings?.logoUrl || '/logo.png');
 
   return (
     <div className="min-h-screen flex flex-col bg-[var(--smile-bg)] text-[var(--smile-ink)]">
-      {/* Sticky Top Navbar */}
-      <header className="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-[#dde2ef] shadow-[0_2px_0_var(--smile-green)] text-[#0d1530]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 flex items-center justify-between gap-4 h-18 py-2">
-          <Link to="/" className="flex items-center gap-3 shrink-0" onClick={() => setMobileOpen(false)}>
+      {/* Full-Width Sticky Navbar */}
+      <header className="sticky top-0 z-40 w-full bg-white/95 backdrop-blur border-b border-[#dde2ef] shadow-[0_2px_0_var(--smile-green)] text-[#0d1530]">
+        <div className="w-full px-4 sm:px-8 lg:px-12 flex items-center justify-between gap-4 h-18 py-2">
+          <Link
+            to="/"
+            className="flex items-center gap-3 shrink-0"
+            onClick={() => setMobileOpen(false)}
+          >
             <img
               src={logoSrc}
               alt={`${settings?.shortName || 'SMILE Lab'} logo`}
@@ -44,7 +60,7 @@ export function PublicLayout() {
           </Link>
 
           {/* Desktop Links */}
-          <nav aria-label="Main navigation" className="hidden lg:flex items-center gap-1">
+          <nav aria-label="Main navigation" className="hidden xl:flex items-center gap-1">
             {headerNav.map((item) =>
               item.isExternal ? (
                 <a
@@ -52,7 +68,7 @@ export function PublicLayout() {
                   href={item.path}
                   target="_blank"
                   rel="noreferrer"
-                  className="px-3 py-2 rounded-lg text-sm font-medium text-[#1d2b55] hover:bg-[#e8f4df] hover:text-[#0b2a5e] transition"
+                  className="px-3 py-2 rounded-lg text-sm font-medium text-[#1d2b55] hover:bg-[#e8f4df] hover:text-[#0b2a5e] transition whitespace-nowrap"
                 >
                   {item.label}
                 </a>
@@ -62,7 +78,7 @@ export function PublicLayout() {
                   to={item.path}
                   end={item.path === '/'}
                   className={({ isActive }) =>
-                    `px-3 py-2 rounded-lg text-sm font-medium transition ${
+                    `px-3 py-2 rounded-lg text-sm font-medium transition whitespace-nowrap ${
                       isActive
                         ? 'bg-[var(--smile-navy)] text-white'
                         : 'text-[#1d2b55] hover:bg-[#e8f4df] hover:text-[#0b2a5e]'
@@ -96,7 +112,7 @@ export function PublicLayout() {
 
             <button
               type="button"
-              className="lg:hidden p-2 rounded-lg border border-[#dde2ef] text-[#0b2a5e] hover:bg-[#f3f5fb] cursor-pointer"
+              className="xl:hidden p-2 rounded-lg border border-[#dde2ef] text-[#0b2a5e] hover:bg-[#f3f5fb] cursor-pointer"
               onClick={() => setMobileOpen((v) => !v)}
               aria-expanded={mobileOpen}
               aria-label="Toggle navigation menu"
@@ -106,11 +122,11 @@ export function PublicLayout() {
           </div>
         </div>
 
-        {/* Mobile Drawer */}
+        {/* Mobile / Tablet Drawer */}
         {mobileOpen && (
           <nav
             aria-label="Mobile navigation"
-            className="lg:hidden border-t border-[#dde2ef] bg-white px-4 py-3 space-y-1"
+            className="xl:hidden border-t border-[#dde2ef] bg-white px-4 sm:px-8 py-3 grid grid-cols-1 sm:grid-cols-2 gap-1"
           >
             {headerNav.map((item) => (
               <NavLink
@@ -132,7 +148,7 @@ export function PublicLayout() {
             <Link
               to="/admin"
               onClick={() => setMobileOpen(false)}
-              className="flex items-center gap-2 px-3 py-2.5 rounded-lg text-sm font-semibold text-[#0b2a5e] border border-[#dde2ef] mt-2"
+              className="flex items-center gap-2 px-3 py-2.5 rounded-lg text-sm font-semibold text-[#0b2a5e] border border-[#dde2ef] sm:col-span-2 mt-1"
             >
               <ShieldCheck className="w-4 h-4 text-[var(--smile-green)]" />
               Admin CMS
@@ -141,15 +157,15 @@ export function PublicLayout() {
         )}
       </header>
 
-      {/* News Ticker */}
+      {/* Top Announcements Ticker */}
       {tickerItems.length > 0 && (
         <div
           className="smile-ticker flex items-stretch bg-[#e8f4df] text-[#0d1530] border-b border-[#cfe5bf] text-sm"
           role="region"
           aria-label="Latest announcements"
         >
-          <span className="flex-none flex items-center px-3 sm:px-5 py-2 bg-[var(--smile-green)] text-white font-display font-bold text-xs uppercase tracking-wider">
-            News
+          <span className="flex-none flex items-center px-4 sm:px-8 py-2 bg-[var(--smile-green)] text-white font-display font-bold text-xs uppercase tracking-wider">
+            Announcements
           </span>
           <div className="flex-1 overflow-hidden flex items-center">
             <div className="smile-ticker-track">
@@ -174,13 +190,13 @@ export function PublicLayout() {
       )}
 
       {/* Main Content */}
-      <main className="flex-1">
+      <main className="flex-1 w-full">
         <Outlet />
       </main>
 
-      {/* Academic Footer */}
-      <footer className="bg-[#06122e] text-[#a9b9e0] border-t border-[#182d63]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-10">
+      {/* Full-Width Academic Footer */}
+      <footer className="w-full bg-[#06122e] text-[#a9b9e0] border-t border-[#182d63]">
+        <div className="w-full px-4 sm:px-8 lg:px-12 py-10">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8 items-start">
             <div className="flex items-start gap-4">
               <img
@@ -200,19 +216,9 @@ export function PublicLayout() {
             </div>
 
             <div>
-              <h3 className="text-white font-display font-semibold text-sm mb-3">Quick Links</h3>
+              <h3 className="text-white font-display font-semibold text-sm mb-3">Navigation</h3>
               <ul className="grid grid-cols-2 gap-2 text-sm">
-                {(footerNav.length > 0
-                  ? footerNav
-                  : [
-                      { label: 'About Lab', path: '/about' },
-                      { label: 'Research Areas', path: '/research' },
-                      { label: 'Publications', path: '/publications' },
-                      { label: 'People', path: '/people' },
-                      { label: 'Projects', path: '/projects' },
-                      { label: 'Contact', path: '/contact' },
-                    ]
-                ).map((item) => (
+                {footerNav.map((item) => (
                   <li key={item._id || item.path}>
                     <Link to={item.path} className="hover:text-white transition">
                       {item.label}

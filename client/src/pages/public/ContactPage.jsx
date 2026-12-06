@@ -62,17 +62,15 @@ export function ContactPage() {
         title="Contact & Collaboration"
         description="Contact SMILE Lab at Dhirubhai Ambani University (formerly DA-IICT), Gandhinagar, Gujarat, India."
       />
-      <section className="bg-[var(--smile-navy)] text-white py-14 px-4 sm:px-6">
-        <div className="max-w-7xl mx-auto">
-          <h1 className="text-3xl sm:text-5xl font-extrabold">Contact &amp; Collaboration</h1>
-          <p className="text-[#d4ddf5] text-base sm:text-lg max-w-3xl mt-3">
-            {contact.collaborationIntro ||
-              'Connect with SMILE Lab for PhD/M.Tech admissions, research collaborations, or clinical partnerships.'}
-          </p>
-        </div>
+      <section className="w-full bg-[var(--smile-navy)] text-white py-12 px-4 sm:px-8 lg:px-14">
+        <h1 className="text-3xl sm:text-5xl font-extrabold">Contact &amp; Collaboration</h1>
+        <p className="text-[#d4ddf5] text-base sm:text-lg max-w-3xl mt-3">
+          {contact.collaborationIntro ||
+            'Connect with SMILE Lab for PhD/M.Tech admissions, research collaborations, or clinical partnerships.'}
+        </p>
       </section>
 
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 py-12 space-y-12">
+      <section className="w-full px-4 sm:px-8 lg:px-14 py-12 space-y-12">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
           <div className="rounded-2xl border border-[var(--smile-line)] bg-[var(--smile-surface)] p-6">
             <Mail className="w-6 h-6 text-[var(--smile-green)] mb-3" />

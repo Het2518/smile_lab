@@ -8,6 +8,7 @@ async function ensureUploadDirectories() {
   await Promise.all([
     fs.mkdir(path.join(UPLOADS_ROOT, 'images'), { recursive: true }),
     fs.mkdir(path.join(UPLOADS_ROOT, 'pdfs'), { recursive: true }),
+    fs.mkdir(path.join(UPLOADS_ROOT, 'private_cvs'), { recursive: true }),
     fs.mkdir(path.join(UPLOADS_ROOT, 'seed'), { recursive: true }),
   ]);
 }

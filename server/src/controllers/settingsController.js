@@ -6,6 +6,7 @@ import { Project } from '../models/Project.js';
 import { Publication } from '../models/Publication.js';
 import { ResearchArea } from '../models/ResearchArea.js';
 import { NewsItem } from '../models/NewsItem.js';
+import { EventItem } from '../models/EventItem.js';
 import { Media } from '../models/Media.js';
 import { AppError, sendSuccess } from '../utils/AppError.js';
 import { recordAudit } from '../utils/audit.js';
@@ -43,6 +44,7 @@ export async function getPublicBootstrap(_req, res, next) {
       featuredPatents,
       researchers,
       latestNews,
+      activities,
       galleryMedia,
       pubCount,
       journalCount,
@@ -63,14 +65,15 @@ export async function getPublicBootstrap(_req, res, next) {
         .lean(),
       Publication.find({ isPublished: true, category: { $ne: 'Patent' } })
         .sort({ isFeatured: -1, year: -1, createdAt: -1 })
-        .limit(8)
+        .limit(10)
         .lean(),
       Publication.find({ isPublished: true, category: 'Patent' })
         .sort({ year: -1, createdAt: -1 })
         .limit(6)
         .lean(),
       Researcher.find({ isVisible: true }).sort({ displayOrder: 1, name: 1 }).lean(),
-      NewsItem.find({ status: 'published' }).sort({ publishedAt: -1 }).limit(8).lean(),
+      NewsItem.find({ status: 'published' }).sort({ publishedAt: -1 }).limit(24).lean(),
+      EventItem.find({ status: 'published' }).sort({ startDate: -1 }).limit(12).lean(),
       Media.find({ category: 'gallery', kind: 'image' }).sort({ createdAt: 1 }).limit(12).lean(),
       Publication.countDocuments({ isPublished: true }),
       Publication.countDocuments({ isPublished: true, category: 'Journal' }),
@@ -90,6 +93,7 @@ export async function getPublicBootstrap(_req, res, next) {
       featuredPatents,
       researchers,
       latestNews,
+      activities,
       galleryMedia,
       stats: {
         totalPublications: pubCount,

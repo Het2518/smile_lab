@@ -29,8 +29,21 @@ export function AdminOverviewPage() {
     { label: 'Research Projects', value: counts.totalProjects, icon: FolderGit2, to: '/admin/projects' },
     { label: 'Publications & Patents', value: counts.totalPublications, icon: BookOpen, to: '/admin/publications' },
     { label: 'News Articles', value: counts.totalNews, icon: Newspaper, to: '/admin/news' },
-    { label: 'Events', value: counts.totalEvents, icon: Newspaper, to: '/admin/news' },
-    { label: 'Unread Inquiries', value: counts.unreadMessages, icon: Mail, to: '/admin/messages', highlight: counts.unreadMessages > 0 },
+    { label: 'Activities', value: counts.totalEvents, icon: Newspaper, to: '/admin/news' },
+    {
+      label: 'Openings Applications',
+      value: counts.totalApplications || 0,
+      icon: Users,
+      to: '/admin/applications',
+      highlight: (counts.pendingApplications || 0) > 0,
+    },
+    {
+      label: 'Unread Inquiries',
+      value: counts.unreadMessages,
+      icon: Mail,
+      to: '/admin/messages',
+      highlight: counts.unreadMessages > 0,
+    },
     { label: 'Media Assets', value: counts.mediaCount, icon: Image, to: '/admin/media' },
   ];
 
