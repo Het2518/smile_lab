@@ -14,16 +14,6 @@ const SPEECH_LAB_CATEGORIES = [
   { key: 'intern', label: 'Interns' },
 ];
 
-function initials(name = '') {
-  return name
-    .replace(/^Dr\.\s*/i, '')
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((s) => s[0].toUpperCase())
-    .join('');
-}
-
 function getExternalProfileUrl(person) {
   const links = person.links || {};
   if (person.category === 'faculty') {
@@ -35,23 +25,21 @@ function getExternalProfileUrl(person) {
 function FacultyBlock({ person }) {
   const externalUrl = getExternalProfileUrl(person);
   return (
-    <article className="py-6 border-b border-[var(--smile-line)] grid grid-cols-1 sm:grid-cols-[160px_1fr] gap-6 items-start">
-      {person.photoUrl ? (
+    <article className="py-6 border-b border-[var(--smile-line)] grid grid-cols-1 sm:grid-cols-[172px_1fr] gap-7 items-start">
+      {person.photoUrl && (
         <img
           src={resolveAssetUrl(person.photoUrl)}
           alt={person.name}
           loading="lazy"
-          className="w-40 aspect-[4/5] rounded-lg object-cover object-top border border-[var(--smile-line)]"
+          className="w-44 aspect-[4/5] object-cover object-top border border-[var(--smile-line)] bg-[var(--smile-surface)]"
         />
-      ) : (
-        <div className="w-40 aspect-[4/5] rounded-lg bg-[var(--smile-surface)] border border-[var(--smile-line)] flex items-center justify-center font-display font-bold text-3xl text-[var(--smile-navy)]">
-          {initials(person.name)}
-        </div>
       )}
 
       <div>
-        <h3 className="font-display font-extrabold text-2xl">{person.name}</h3>
-        <p className="text-sm font-semibold text-[var(--smile-green-text)] mt-0.5">
+        <h3 className="font-display font-bold text-2xl text-[var(--smile-heading)]">
+          {person.name}
+        </h3>
+        <p className="text-sm font-semibold text-[var(--smile-green-text)] mt-1">
           {person.designation} · {person.affiliation}
         </p>
         {(person.biography || person.shortBio) && (
@@ -61,7 +49,7 @@ function FacultyBlock({ person }) {
         )}
         {person.researchInterests?.length > 0 && (
           <p className="text-xs sm:text-sm text-[var(--smile-soft)] mt-3">
-            <strong className="text-[var(--smile-ink)]">Research Interests: </strong>
+            <strong className="text-[var(--smile-heading)]">Research Interests: </strong>
             {person.researchInterests.join(', ')}
           </p>
         )}
@@ -81,7 +69,7 @@ function FacultyBlock({ person }) {
               href={person.links.googleScholar}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 text-[var(--smile-ink)] hover:underline"
+              className="inline-flex items-center gap-1 text-[var(--smile-heading)] hover:underline"
             >
               Google Scholar <ExternalLink className="w-3.5 h-3.5" />
             </a>
@@ -100,71 +88,89 @@ function FacultyBlock({ person }) {
   );
 }
 
-function MemberRow({ person }) {
+function MemberDirectoryRow({ person }) {
   const externalUrl = getExternalProfileUrl(person);
   const links = person.links || {};
   const hasRealPhoto = Boolean(person.photoUrl);
 
-  const inner = (
-    <div className="flex items-start gap-4 py-4 px-3 rounded-xl hover:bg-[var(--smile-surface)] transition">
-      {hasRealPhoto ? (
-        <img
-          src={resolveAssetUrl(person.photoUrl)}
-          alt={person.name}
-          loading="lazy"
-          className="w-16 h-16 rounded-full object-cover object-top border border-[var(--smile-line)] shrink-0"
-        />
-      ) : (
-        <div
-          className="w-14 h-14 rounded-full bg-[var(--smile-surface)] border border-[var(--smile-line)] text-[var(--smile-navy)] font-display font-bold text-base flex items-center justify-center shrink-0"
-          aria-hidden="true"
-        >
-          {initials(person.name)}
-        </div>
-      )}
-
-      <div className="min-w-0 flex-1">
-        <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <h3 className="font-display font-bold text-base text-[var(--smile-ink)]">
-            {person.name}
+  return (
+    <article className="py-4 px-2 sm:px-3 grid grid-cols-1 md:grid-cols-12 gap-3 md:gap-6 items-center hover:bg-[var(--smile-hover)] transition">
+      {/* Column 1: Photo (if verified image exists) + Name & Affiliation */}
+      <div className="md:col-span-4 flex items-center gap-3.5 min-w-0">
+        {hasRealPhoto && (
+          <img
+            src={resolveAssetUrl(person.photoUrl)}
+            alt={person.name}
+            loading="lazy"
+            className="w-12 h-14 object-cover object-top border border-[var(--smile-line)] shrink-0"
+          />
+        )}
+        <div className="min-w-0">
+          <h3 className="font-display font-bold text-base text-[var(--smile-heading)]">
+            {externalUrl ? (
+              <a
+                href={externalUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="hover:text-[var(--smile-green-text)] transition underline-offset-2 hover:underline"
+              >
+                {person.name}
+              </a>
+            ) : (
+              person.name
+            )}
           </h3>
-          {externalUrl && (
-            <span className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--smile-green-text)]">
-              Profile <ExternalLink className="w-3 h-3" />
-            </span>
+          {person.affiliation && (
+            <p className="text-xs text-[var(--smile-muted)] truncate">{person.affiliation}</p>
           )}
         </div>
-        <p className="text-xs font-medium text-[var(--smile-soft)]">{person.designation}</p>
-        {person.researchInterests?.length > 0 && (
-          <p className="text-xs text-[var(--smile-soft)] mt-1">
-            {person.researchInterests.join(' · ')}
-          </p>
+      </div>
+
+      {/* Column 2: Designation */}
+      <div className="md:col-span-3 text-sm font-medium text-[var(--smile-soft)]">
+        {person.designation}
+      </div>
+
+      {/* Column 3: Research Interests (only when present) */}
+      <div className="md:col-span-3 text-xs text-[var(--smile-soft)] leading-relaxed">
+        {person.researchInterests?.length > 0 ? person.researchInterests.join(' · ') : '—'}
+      </div>
+
+      {/* Column 4: Verified External Links */}
+      <div className="md:col-span-2 flex flex-wrap md:justify-end gap-3 text-xs font-semibold">
+        {links.linkedin && (
+          <a
+            href={links.linkedin}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-[var(--smile-green-text)] hover:underline"
+          >
+            LinkedIn ↗
+          </a>
         )}
-        {(links.linkedin || links.github || links.website) && (
-          <div className="flex flex-wrap gap-3 mt-1.5 text-xs font-semibold text-[var(--smile-green-text)]">
-            {links.linkedin && <span>LinkedIn ↗</span>}
-            {links.website && <span>Portfolio ↗</span>}
-            {links.github && <span>GitHub ↗</span>}
-          </div>
+        {links.website && (
+          <a
+            href={links.website}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-[var(--smile-green-text)] hover:underline"
+          >
+            Portfolio ↗
+          </a>
+        )}
+        {links.github && (
+          <a
+            href={links.github}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-[var(--smile-heading)] hover:underline"
+          >
+            GitHub ↗
+          </a>
         )}
       </div>
-    </div>
+    </article>
   );
-
-  if (externalUrl) {
-    return (
-      <a
-        href={externalUrl}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="block border-b border-[var(--smile-line)] focus:outline-none focus:ring-2 focus:ring-[var(--smile-green)] rounded-xl"
-      >
-        {inner}
-      </a>
-    );
-  }
-
-  return <div className="border-b border-[var(--smile-line)]">{inner}</div>;
 }
 
 export function PeoplePage() {
@@ -186,42 +192,60 @@ export function PeoplePage() {
         title="People"
         description="Faculty, collaborators, PhD scholars, M.Tech students, B.Tech students, and interns at SMILE Lab, DAU Gandhinagar."
       />
-      <section className="w-full bg-[var(--smile-navy)] text-white py-10 px-5 sm:px-10 lg:px-16">
-        <h1 className="text-3xl sm:text-4xl font-extrabold">People</h1>
-        <p className="text-[#d4ddf5] text-sm sm:text-base max-w-3xl mt-2">
-          Faculty, collaborators, PhD scholars, M.Tech students, B.Tech students, and interns at SMILE Lab, Dhirubhai Ambani University.
-        </p>
+
+      <section className="border-b border-[var(--smile-line)] bg-[var(--smile-bg)]">
+        <div className="w-full max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 py-12 lg:py-16">
+          <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[var(--smile-green-text)]">
+            Research Team
+          </p>
+          <h1 className="mt-2 font-display text-3xl sm:text-4xl lg:text-5xl font-bold text-[var(--smile-heading)]">
+            People
+          </h1>
+          <p className="mt-3 text-base text-[var(--smile-soft)] max-w-3xl leading-relaxed">
+            Faculty, collaborators, PhD scholars, M.Tech students, B.Tech students, and research interns working at SMILE Lab, Dhirubhai Ambani University.
+          </p>
+        </div>
       </section>
 
-      <section className="w-full px-5 sm:px-10 lg:px-16 py-12 space-y-12">
-        {populatedGroups.length === 0 ? (
-          <EmptyState
-            title="No profiles published yet"
-            description="Profiles managed in the Admin CMS will appear here."
-          />
-        ) : (
-          populatedGroups.map((group) => (
-            <div key={group.key}>
-              <h2 className="text-xl sm:text-2xl font-extrabold pb-2 border-b-2 border-[var(--smile-navy)] mb-4">
-                {group.label}
-              </h2>
+      <section className="w-full bg-[var(--smile-bg)] py-12">
+        <div className="w-full max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 space-y-12">
+          {populatedGroups.length === 0 ? (
+            <EmptyState
+              title="No profiles published yet"
+              description="Profiles managed in the Admin CMS will appear here."
+            />
+          ) : (
+            populatedGroups.map((group) => (
+              <div key={group.key}>
+                <h2 className="font-display text-xl sm:text-2xl font-bold text-[var(--smile-heading)] pb-2.5 border-b-2 border-[var(--smile-rule)] mb-2">
+                  {group.label}
+                </h2>
 
-              {group.key === 'faculty' ? (
-                <div>
-                  {group.members.map((member) => (
-                    <FacultyBlock key={member._id} person={member} />
-                  ))}
-                </div>
-              ) : (
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-8">
-                  {group.members.map((member) => (
-                    <MemberRow key={member._id} person={member} />
-                  ))}
-                </div>
-              )}
-            </div>
-          ))
-        )}
+                {group.key === 'faculty' ? (
+                  <div>
+                    {group.members.map((member) => (
+                      <FacultyBlock key={member._id} person={member} />
+                    ))}
+                  </div>
+                ) : (
+                  <div>
+                    <div className="hidden md:grid grid-cols-12 gap-6 px-3 py-2.5 text-[11px] font-bold uppercase tracking-[0.15em] text-[var(--smile-muted)] border-b border-[var(--smile-line)]">
+                      <span className="col-span-4">Name</span>
+                      <span className="col-span-3">Role</span>
+                      <span className="col-span-3">Research Focus</span>
+                      <span className="col-span-2 text-right">Profiles</span>
+                    </div>
+                    <div className="divide-y divide-[var(--smile-line-subtle)] border-b border-[var(--smile-line)]">
+                      {group.members.map((member) => (
+                        <MemberDirectoryRow key={member._id} person={member} />
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+            ))
+          )}
+        </div>
       </section>
     </>
   );

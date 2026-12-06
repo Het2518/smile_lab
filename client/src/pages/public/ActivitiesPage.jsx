@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { PageMeta } from '../../components/PageMeta.jsx';
 import { EmptyState, PageSkeleton } from '../../components/Skeleton.jsx';
+import { UncroppedPhoto } from '../../components/UncroppedPhoto.jsx';
 import { resolveAssetUrl } from '../../services/api.js';
 import { publicApi } from '../../services/endpoints.js';
 
@@ -70,7 +71,7 @@ export function ActivitiesPage() {
           }
         });
       },
-      { threshold: 0.08 }
+      { threshold: 0.08 },
     );
 
     nodes.forEach((el) => {
@@ -92,32 +93,32 @@ export function ActivitiesPage() {
         description="Workshops, seminars, symposium visits, and academic events at SMILE Lab, DAU (DA-IICT)."
       />
 
-      <section className="border-b border-[#dde3ee] bg-white">
+      <section className="border-b border-[var(--smile-line)] bg-[var(--smile-bg)]">
         <div className="w-full max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 py-12 lg:py-16">
-          <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#5bb02a]">
+          <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[var(--smile-green-text)]">
             Workshops, Seminars &amp; Gatherings
           </p>
-          <h1 className="mt-2 font-['Red_Hat_Display'] text-3xl sm:text-4xl lg:text-5xl font-bold text-[#0b2a5e] tracking-tight">
+          <h1 className="mt-2 font-display text-3xl sm:text-4xl lg:text-5xl font-bold text-[var(--smile-heading)]">
             Laboratory Activities
           </h1>
-          <p className="mt-3 text-base text-[#4e5d78] max-w-3xl leading-relaxed">
+          <p className="mt-3 text-base text-[var(--smile-soft)] max-w-3xl leading-relaxed">
             Photographic highlights from hands-on technical workshops, invited lectures, academic visits, and research symposiums.
           </p>
 
           {eventTypes.length > 2 && (
             <nav
               aria-label="Activity type filter"
-              className="mt-8 flex flex-wrap gap-x-6 gap-y-2 border-b border-[#dde3ee]"
+              className="mt-8 flex flex-wrap gap-x-6 gap-y-2 border-b border-[var(--smile-line)]"
             >
               {eventTypes.map((t) => (
                 <button
                   key={t}
                   type="button"
                   onClick={() => setActiveType(t)}
-                  className={`pb-3 text-sm font-semibold capitalize border-b-2 -mb-[1px] transition ${
+                  className={`pb-3 text-sm font-semibold capitalize border-b-2 -mb-[1px] transition cursor-pointer ${
                     activeType === t
-                      ? 'border-[#0b2a5e] text-[#0b2a5e]'
-                      : 'border-transparent text-[#5d6c87] hover:text-[#0b2a5e]'
+                      ? 'border-[var(--smile-rule)] text-[var(--smile-heading)]'
+                      : 'border-transparent text-[var(--smile-muted)] hover:text-[var(--smile-heading)]'
                   }`}
                 >
                   {t === 'all' ? 'All Activities' : t}
@@ -128,7 +129,7 @@ export function ActivitiesPage() {
         </div>
       </section>
 
-      <section className="bg-white py-12 lg:py-16">
+      <section className="bg-[var(--smile-bg)] py-12 lg:py-16">
         <div className="w-full max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12">
           {loading ? (
             <PageSkeleton cards={6} />
@@ -149,25 +150,25 @@ export function ActivitiesPage() {
                 return (
                   <article key={ev._id} className="reveal-card group">
                     {imgSrc && (
-                      <div className="overflow-hidden bg-[#edf1f7]">
-                        <img
+                      <div className="border border-[var(--smile-line)]">
+                        <UncroppedPhoto
                           src={imgSrc}
                           alt={ev.title}
-                          loading="lazy"
-                          className="w-full aspect-[16/10] object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+                          heightClass="h-60 sm:h-64"
+                          hoverZoom
                         />
                       </div>
                     )}
 
-                    <div className="pt-4 border-b border-[#eaedf4] pb-5">
-                      <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#5bb02a]">
+                    <div className="pt-4 border-b border-[var(--smile-line-subtle)] pb-5">
+                      <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[var(--smile-green-text)]">
                         {[dateText, ev.location].filter(Boolean).join(' · ') || ev.type || 'Activity'}
                       </p>
-                      <h2 className="mt-1.5 font-['Red_Hat_Display'] text-lg font-bold text-[#0b2a5e] leading-snug">
+                      <h2 className="mt-1.5 font-display text-lg font-bold text-[var(--smile-heading)] leading-snug">
                         {ev.title}
                       </h2>
                       {ev.description && (
-                        <p className="mt-2 text-sm text-[#4e5d78] leading-relaxed">
+                        <p className="mt-2 text-sm text-[var(--smile-soft)] leading-relaxed">
                           {ev.description}
                         </p>
                       )}
@@ -176,7 +177,7 @@ export function ActivitiesPage() {
                           href={ev.registrationUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="mt-3 inline-block text-xs font-semibold text-[#0b2a5e] hover:text-[#5bb02a] underline underline-offset-2"
+                          className="mt-3 inline-block text-xs font-semibold text-[var(--smile-green-text)] hover:underline underline-offset-2"
                         >
                           Event details ↗
                         </a>

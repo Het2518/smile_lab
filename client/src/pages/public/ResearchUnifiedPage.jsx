@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { PageMeta } from '../../components/PageMeta.jsx';
 import { EmptyState, PageSkeleton } from '../../components/Skeleton.jsx';
+import { UncroppedPhoto } from '../../components/UncroppedPhoto.jsx';
 import { resolveAssetUrl } from '../../services/api.js';
 import { publicApi } from '../../services/endpoints.js';
 
@@ -78,15 +79,15 @@ export function ResearchUnifiedPage() {
         description="Research themes and active engineering projects at SMILE Lab across HAR, ECG biosignals, BCI, tiny object detection, and neural rehabilitation."
       />
 
-      <section className="border-b border-[#dde3ee] bg-white">
+      <section className="border-b border-[var(--smile-line)] bg-[var(--smile-bg)]">
         <div className="w-full max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 py-12 lg:py-16">
-          <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#5bb02a]">
+          <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[var(--smile-green-text)]">
             Research &amp; Projects
           </p>
-          <h1 className="mt-2 font-['Red_Hat_Display'] text-3xl sm:text-4xl lg:text-5xl font-bold text-[#0b2a5e] tracking-tight max-w-4xl">
+          <h1 className="mt-2 font-display text-3xl sm:text-4xl lg:text-5xl font-bold text-[var(--smile-heading)] max-w-4xl">
             Research Themes &amp; Active Investigations
           </h1>
-          <p className="mt-4 text-base sm:text-lg text-[#4e5d78] leading-relaxed max-w-3xl">
+          <p className="mt-4 text-base sm:text-lg text-[var(--smile-soft)] leading-relaxed max-w-3xl">
             Our work bridges multimodal signal processing, wearable biosensing, brain-computer interfaces,
             explainable deep learning, and edge intelligence for clinical healthcare and real-world sensing.
           </p>
@@ -94,15 +95,15 @@ export function ResearchUnifiedPage() {
           {areas.length > 0 && (
             <nav
               aria-label="Research domain filter"
-              className="mt-8 flex flex-wrap gap-x-6 gap-y-2 border-b border-[#dde3ee]"
+              className="mt-8 flex flex-wrap gap-x-6 gap-y-2 border-b border-[var(--smile-line)]"
             >
               <button
                 type="button"
                 onClick={() => handleTabChange('all')}
-                className={`pb-3 text-sm font-semibold transition border-b-2 -mb-[1px] ${
+                className={`pb-3 text-sm font-semibold transition border-b-2 -mb-[1px] cursor-pointer ${
                   activeSlug === 'all'
-                    ? 'border-[#0b2a5e] text-[#0b2a5e]'
-                    : 'border-transparent text-[#5d6c87] hover:text-[#0b2a5e]'
+                    ? 'border-[var(--smile-rule)] text-[var(--smile-heading)]'
+                    : 'border-transparent text-[var(--smile-muted)] hover:text-[var(--smile-heading)]'
                 }`}
               >
                 All Domains
@@ -112,10 +113,10 @@ export function ResearchUnifiedPage() {
                   key={area._id}
                   type="button"
                   onClick={() => handleTabChange(area.slug)}
-                  className={`pb-3 text-sm font-semibold transition border-b-2 -mb-[1px] ${
+                  className={`pb-3 text-sm font-semibold transition border-b-2 -mb-[1px] cursor-pointer ${
                     activeSlug === area.slug
-                      ? 'border-[#0b2a5e] text-[#0b2a5e]'
-                      : 'border-transparent text-[#5d6c87] hover:text-[#0b2a5e]'
+                      ? 'border-[var(--smile-rule)] text-[var(--smile-heading)]'
+                      : 'border-transparent text-[var(--smile-muted)] hover:text-[var(--smile-heading)]'
                   }`}
                 >
                   {area.shortTitle || area.title}
@@ -126,8 +127,8 @@ export function ResearchUnifiedPage() {
         </div>
       </section>
 
-      <section className="bg-[#f8fafe] py-12 lg:py-16">
-        <div className="w-full max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 space-y-16">
+      <section className="bg-[var(--smile-surface)] py-12 lg:py-16">
+        <div className="w-full max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 space-y-12">
           {loading ? (
             <PageSkeleton cards={4} />
           ) : visibleAreas.length === 0 ? (
@@ -144,7 +145,7 @@ export function ResearchUnifiedPage() {
                 return (
                   <article
                     key={area._id}
-                    className="border-t-2 border-[#0b2a5e] pt-8 bg-white px-6 sm:px-10 py-8"
+                    className="border-t-2 border-[var(--smile-rule)] border border-[var(--smile-line)] bg-[var(--smile-bg)] px-6 sm:px-10 py-8"
                   >
                     <div
                       className={`grid grid-cols-1 gap-8 items-start ${
@@ -152,27 +153,27 @@ export function ResearchUnifiedPage() {
                       }`}
                     >
                       <div className={coverSrc ? 'lg:col-span-7' : 'max-w-4xl'}>
-                        <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#5bb02a]">
+                        <p className="text-xs font-bold uppercase tracking-[0.18em] text-[var(--smile-green-text)]">
                           Research Domain {String(index + 1).padStart(2, '0')}
                         </p>
-                        <h2 className="mt-2 font-['Red_Hat_Display'] text-2xl sm:text-3xl font-bold text-[#0b2a5e] tracking-tight">
+                        <h2 className="mt-2 font-display text-2xl sm:text-3xl font-bold text-[var(--smile-heading)]">
                           {area.title}
                         </h2>
-                        <p className="mt-4 text-[15.5px] text-[#35445e] leading-relaxed">
+                        <p className="mt-4 text-[15.5px] text-[var(--smile-ink)] leading-relaxed">
                           {area.introduction || area.summary}
                         </p>
                         {area.motivation && area.motivation !== area.introduction && (
-                          <p className="mt-3 text-sm text-[#566681] leading-relaxed">
+                          <p className="mt-3 text-sm text-[var(--smile-soft)] leading-relaxed">
                             {area.motivation}
                           </p>
                         )}
 
                         {Array.isArray(area.objectives) && area.objectives.length > 0 && (
                           <div className="mt-5">
-                            <h3 className="text-xs font-bold uppercase tracking-[0.15em] text-[#0b2a5e]">
+                            <h3 className="text-xs font-bold uppercase tracking-[0.15em] text-[var(--smile-heading)]">
                               Key Objectives
                             </h3>
-                            <ul className="mt-2.5 space-y-1.5 text-sm text-[#42526e] list-disc pl-5">
+                            <ul className="mt-2.5 space-y-1.5 text-sm text-[var(--smile-soft)] list-disc pl-5">
                               {area.objectives.map((obj, idx) => (
                                 <li key={idx}>{obj}</li>
                               ))}
@@ -181,8 +182,8 @@ export function ResearchUnifiedPage() {
                         )}
 
                         {Array.isArray(area.keywords) && area.keywords.length > 0 && (
-                          <p className="mt-5 text-xs text-[#64748f]">
-                            <span className="font-semibold text-[#0b2a5e]">Focus areas:</span>{' '}
+                          <p className="mt-5 text-xs text-[var(--smile-muted)]">
+                            <span className="font-semibold text-[var(--smile-heading)]">Focus areas:</span>{' '}
                             {area.keywords.join(' · ')}
                           </p>
                         )}
@@ -190,14 +191,13 @@ export function ResearchUnifiedPage() {
 
                       {coverSrc && (
                         <figure className="lg:col-span-5">
-                          <img
+                          <UncroppedPhoto
                             src={coverSrc}
                             alt={area.title}
-                            loading="lazy"
-                            className="w-full aspect-[16/10] object-cover bg-[#edf1f7]"
+                            heightClass="h-60 sm:h-64 border border-[var(--smile-line)]"
                           />
                           {area.shortTitle && (
-                            <figcaption className="mt-2 text-xs text-[#64748f]">
+                            <figcaption className="mt-2 text-xs text-[var(--smile-muted)]">
                               {area.shortTitle} — SMILE Laboratory
                             </figcaption>
                           )}
@@ -206,12 +206,12 @@ export function ResearchUnifiedPage() {
                     </div>
 
                     {domainProjects.length > 0 && (
-                      <div className="mt-8 pt-6 border-t border-[#e1e7f0]">
-                        <h3 className="text-xs font-bold uppercase tracking-[0.18em] text-[#0b2a5e]">
+                      <div className="mt-8 pt-6 border-t border-[var(--smile-line)]">
+                        <h3 className="text-xs font-bold uppercase tracking-[0.18em] text-[var(--smile-heading)]">
                           Projects under {area.shortTitle || area.title} ({domainProjects.length})
                         </h3>
 
-                        <div className="mt-4 divide-y divide-[#eaedf4]">
+                        <div className="mt-4 divide-y divide-[var(--smile-line-subtle)]">
                           {domainProjects.map((project) => {
                             const projCover = resolveAssetUrl(project.coverImageUrl);
                             return (
@@ -223,8 +223,8 @@ export function ResearchUnifiedPage() {
                                   <span
                                     className={`text-[11px] font-bold uppercase tracking-[0.14em] ${
                                       project.status === 'ongoing'
-                                        ? 'text-[#44931d]'
-                                        : 'text-[#5d6c87]'
+                                        ? 'text-[var(--smile-green-text)]'
+                                        : 'text-[var(--smile-muted)]'
                                     }`}
                                   >
                                     {project.status || 'ongoing'}
@@ -232,24 +232,24 @@ export function ResearchUnifiedPage() {
                                 </div>
 
                                 <div className={projCover ? 'md:col-span-7' : 'md:col-span-10'}>
-                                  <h4 className="font-['Red_Hat_Display'] text-lg font-bold text-[#0b2a5e]">
+                                  <h4 className="font-display text-lg font-bold text-[var(--smile-heading)]">
                                     {project.title}
                                   </h4>
-                                  <p className="mt-1.5 text-sm text-[#4e5d78] leading-relaxed">
+                                  <p className="mt-1.5 text-sm text-[var(--smile-soft)] leading-relaxed">
                                     {project.overview || project.problemStatement}
                                   </p>
 
                                   {project.methodology && (
-                                    <p className="mt-2 text-xs text-[#5d6c87] leading-relaxed">
-                                      <span className="font-semibold text-[#35445e]">Methodology:</span>{' '}
+                                    <p className="mt-2 text-xs text-[var(--smile-muted)] leading-relaxed">
+                                      <span className="font-semibold text-[var(--smile-ink)]">Methodology:</span>{' '}
                                       {project.methodology}
                                     </p>
                                   )}
 
-                                  <div className="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[#64748f]">
+                                  <div className="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[var(--smile-muted)]">
                                     {Array.isArray(project.technologies) && project.technologies.length > 0 && (
                                       <span>
-                                        <span className="font-semibold text-[#35445e]">Methods:</span>{' '}
+                                        <span className="font-semibold text-[var(--smile-ink)]">Methods:</span>{' '}
                                         {project.technologies.join(', ')}
                                       </span>
                                     )}
@@ -258,7 +258,7 @@ export function ResearchUnifiedPage() {
                                         href={project.externalUrl}
                                         target="_blank"
                                         rel="noopener noreferrer"
-                                        className="font-semibold text-[#0b2a5e] hover:text-[#5bb02a] underline underline-offset-2"
+                                        className="font-semibold text-[var(--smile-green-text)] hover:underline underline-offset-2"
                                       >
                                         Reference ↗
                                       </a>
@@ -268,11 +268,10 @@ export function ResearchUnifiedPage() {
 
                                 {projCover && (
                                   <div className="md:col-span-3">
-                                    <img
+                                    <UncroppedPhoto
                                       src={projCover}
                                       alt={project.title}
-                                      loading="lazy"
-                                      className="w-full aspect-[16/10] object-cover bg-[#edf1f7]"
+                                      heightClass="h-36 border border-[var(--smile-line)]"
                                     />
                                   </div>
                                 )}
@@ -287,25 +286,25 @@ export function ResearchUnifiedPage() {
               })}
 
               {activeSlug === 'all' && projectsByArea.unassigned.length > 0 && (
-                <article className="border-t-2 border-[#5bb02a] bg-white px-6 sm:px-10 py-8">
-                  <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#5bb02a]">
+                <article className="border-t-2 border-[var(--smile-green)] border border-[var(--smile-line)] bg-[var(--smile-bg)] px-6 sm:px-10 py-8">
+                  <p className="text-xs font-bold uppercase tracking-[0.18em] text-[var(--smile-green-text)]">
                     Additional Investigations
                   </p>
-                  <h2 className="mt-2 font-['Red_Hat_Display'] text-2xl font-bold text-[#0b2a5e]">
+                  <h2 className="mt-2 font-display text-2xl font-bold text-[var(--smile-heading)]">
                     Cross-Disciplinary Projects
                   </h2>
-                  <div className="mt-5 divide-y divide-[#eaedf4]">
+                  <div className="mt-5 divide-y divide-[var(--smile-line-subtle)]">
                     {projectsByArea.unassigned.map((project) => (
                       <div key={project._id} className="py-4">
                         <div className="flex flex-wrap items-baseline justify-between gap-2">
-                          <h3 className="font-['Red_Hat_Display'] text-lg font-bold text-[#0b2a5e]">
+                          <h3 className="font-display text-lg font-bold text-[var(--smile-heading)]">
                             {project.title}
                           </h3>
-                          <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#5d6c87]">
+                          <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-[var(--smile-muted)]">
                             {project.status || 'ongoing'}
                           </span>
                         </div>
-                        <p className="mt-1.5 text-sm text-[#4e5d78] leading-relaxed">
+                        <p className="mt-1.5 text-sm text-[var(--smile-soft)] leading-relaxed">
                           {project.overview || project.problemStatement}
                         </p>
                       </div>

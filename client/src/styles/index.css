@@ -8,10 +8,20 @@
   --smile-cyan: #7fd8ff;
   --smile-blue: #1f6fd1;
   --smile-bg: #ffffff;
-  --smile-surface: #f3f5fb;
+  --smile-surface: #f5f7fb;
   --smile-ink: #0d1530;
-  --smile-soft: #4a5677;
-  --smile-line: #dde2ef;
+  --smile-heading: #0b2a5e;
+  --smile-soft: #4e5d78;
+  --smile-muted: #64748f;
+  --smile-line: #dde3ee;
+  --smile-line-subtle: #eaedf4;
+  --smile-rule: #0b2a5e;
+  --smile-header-bg: rgba(255, 255, 255, 0.96);
+  --smile-ticker-bg: #e8f4df;
+  --smile-ticker-border: #cfe5bf;
+  --smile-hover: #f1f5fb;
+  --smile-btn-bg: #0b2a5e;
+  --smile-btn-hover: #143c80;
   --font-display: 'Red Hat Display', system-ui, -apple-system, sans-serif;
   --font-body: 'Red Hat Text', system-ui, -apple-system, sans-serif;
 }
@@ -19,10 +29,20 @@
 :root[data-theme='dark'] {
   --smile-bg: #070f26;
   --smile-surface: #0e1a3d;
-  --smile-ink: #e9eefb;
-  --smile-soft: #a9b5d4;
-  --smile-line: #1e2c57;
-  --smile-green-text: #8fd85a;
+  --smile-ink: #edf2fc;
+  --smile-heading: #ffffff;
+  --smile-soft: #b3c0de;
+  --smile-muted: #8fa0c7;
+  --smile-line: #1e2f5e;
+  --smile-line-subtle: #16244b;
+  --smile-rule: #5bb02a;
+  --smile-green-text: #8fe05a;
+  --smile-header-bg: rgba(6, 18, 46, 0.96);
+  --smile-ticker-bg: #0f2447;
+  --smile-ticker-border: #1e3866;
+  --smile-hover: #13214a;
+  --smile-btn-bg: #1b4899;
+  --smile-btn-hover: #2558b8;
 }
 
 * {

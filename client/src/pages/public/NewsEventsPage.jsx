@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { PageMeta } from '../../components/PageMeta.jsx';
 import { EmptyState, PageSkeleton } from '../../components/Skeleton.jsx';
+import { UncroppedPhoto } from '../../components/UncroppedPhoto.jsx';
 import { resolveAssetUrl } from '../../services/api.js';
 import { publicApi } from '../../services/endpoints.js';
 
@@ -9,37 +10,37 @@ function TickerColumn({ title, eyebrow, items, accentColor, emptyText }) {
   const renderedItems = shouldScroll ? [...items, ...items] : items;
 
   return (
-    <section className={`border-t-2 ${accentColor} bg-white px-5 py-6 flex flex-col`}>
-      <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#5bb02a]">
+    <section className={`border-t-2 ${accentColor} border border-[var(--smile-line)] bg-[var(--smile-bg)] px-5 py-6 flex flex-col`}>
+      <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--smile-green-text)]">
         {eyebrow}
       </p>
-      <h2 className="mt-1 font-['Red_Hat_Display'] text-xl font-bold text-[#0b2a5e]">
+      <h2 className="mt-1 font-display text-xl font-bold text-[var(--smile-heading)]">
         {title}
       </h2>
 
-      <div className="mt-5 border-t border-[#e4e9f2] pt-4">
+      <div className="mt-5 border-t border-[var(--smile-line)] pt-4">
         {items.length === 0 ? (
-          <p className="text-sm text-[#64748f] py-6">{emptyText}</p>
+          <p className="text-sm text-[var(--smile-muted)] py-6">{emptyText}</p>
         ) : (
           <div className="smile-vertical-scroll h-[540px]">
-            <div className={shouldScroll ? 'smile-vertical-track divide-y divide-[#eaedf4]' : 'divide-y divide-[#eaedf4]'}>
+            <div className={shouldScroll ? 'smile-vertical-track divide-y divide-[var(--smile-line-subtle)]' : 'divide-y divide-[var(--smile-line-subtle)]'}>
               {renderedItems.map((item, idx) => {
                 const isLatest = idx % items.length === 0;
                 return (
                   <article key={`${item._id}-${idx}`} className="py-4 pr-2">
                     <div className="flex items-center justify-between gap-2 text-[11px] font-bold uppercase tracking-[0.14em]">
-                      <span className="text-[#5d6c87]">
+                      <span className="text-[var(--smile-muted)]">
                         {item.dateLabel || new Date(item.publishedAt || Date.now()).getFullYear()}
                       </span>
                       {isLatest && (
-                        <span className="text-[#5bb02a]">Latest</span>
+                        <span className="text-[var(--smile-green-text)]">Latest</span>
                       )}
                     </div>
-                    <h3 className="mt-1.5 font-['Red_Hat_Display'] text-sm font-bold text-[#0b2a5e] leading-snug">
+                    <h3 className="mt-1.5 font-display text-sm font-bold text-[var(--smile-heading)] leading-snug">
                       {item.title}
                     </h3>
                     {item.summary && (
-                      <p className="mt-1.5 text-xs text-[#4e5d78] leading-relaxed">
+                      <p className="mt-1.5 text-xs text-[var(--smile-soft)] leading-relaxed">
                         {item.summary}
                       </p>
                     )}
@@ -48,7 +49,7 @@ function TickerColumn({ title, eyebrow, items, accentColor, emptyText }) {
                         href={item.externalUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="mt-2 inline-block text-xs font-semibold text-[#0b2a5e] hover:text-[#5bb02a] underline underline-offset-2"
+                        className="mt-2 inline-block text-xs font-semibold text-[var(--smile-green-text)] hover:underline underline-offset-2"
                       >
                         Read notice ↗
                       </a>
@@ -109,21 +110,21 @@ export function NewsEventsPage() {
         description="Announcements, latest laboratory news, paper acceptances, and achievements from SMILE Lab."
       />
 
-      <section className="border-b border-[#dde3ee] bg-white">
+      <section className="border-b border-[var(--smile-line)] bg-[var(--smile-bg)]">
         <div className="w-full max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 py-12 lg:py-16">
-          <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#5bb02a]">
+          <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[var(--smile-green-text)]">
             Laboratory Bulletin
           </p>
-          <h1 className="mt-2 font-['Red_Hat_Display'] text-3xl sm:text-4xl lg:text-5xl font-bold text-[#0b2a5e] tracking-tight">
+          <h1 className="mt-2 font-display text-3xl sm:text-4xl lg:text-5xl font-bold text-[var(--smile-heading)]">
             News, Announcements &amp; Achievements
           </h1>
-          <p className="mt-3 text-base text-[#4e5d78] max-w-3xl leading-relaxed">
+          <p className="mt-3 text-base text-[var(--smile-soft)] max-w-3xl leading-relaxed">
             Recent calls, peer-reviewed publications, conference presentations, and milestones across the SMILE Laboratory.
           </p>
         </div>
       </section>
 
-      <section className="bg-[#f8fafe] py-10 lg:py-14">
+      <section className="bg-[var(--smile-surface)] py-10 lg:py-14">
         <div className="w-full max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12">
           {loading ? (
             <PageSkeleton cards={3} />
@@ -139,22 +140,22 @@ export function NewsEventsPage() {
                   eyebrow="Notices"
                   title="Announcements"
                   items={announcements}
-                  accentColor="border-[#0b2a5e]"
+                  accentColor="border-t-[var(--smile-rule)]"
                   emptyText="No active announcements at present."
                 />
               </div>
 
-              <section className="lg:col-span-6 border-t-2 border-[#5bb02a] bg-white px-6 sm:px-8 py-6">
-                <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#5bb02a]">
+              <section className="lg:col-span-6 border-t-2 border-t-[var(--smile-green)] border border-[var(--smile-line)] bg-[var(--smile-bg)] px-6 sm:px-8 py-6">
+                <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--smile-green-text)]">
                   Dispatches
                 </p>
-                <h2 className="mt-1 font-['Red_Hat_Display'] text-2xl font-bold text-[#0b2a5e]">
+                <h2 className="mt-1 font-display text-2xl font-bold text-[var(--smile-heading)]">
                   Latest News
                 </h2>
 
-                <div className="mt-5 border-t border-[#e4e9f2] max-h-[560px] overflow-y-auto pr-2 divide-y divide-[#eaedf4]">
+                <div className="mt-5 border-t border-[var(--smile-line)] max-h-[560px] overflow-y-auto pr-2 divide-y divide-[var(--smile-line-subtle)]">
                   {latestNews.length === 0 ? (
-                    <p className="text-sm text-[#64748f] py-8">No news updates available yet.</p>
+                    <p className="text-sm text-[var(--smile-muted)] py-8">No news updates available yet.</p>
                   ) : (
                     latestNews.map((item) => {
                       const coverSrc = resolveAssetUrl(item.coverImageUrl);
@@ -162,26 +163,27 @@ export function NewsEventsPage() {
                       return (
                         <article key={item._id} className="py-6">
                           {coverSrc && (
-                            <img
-                              src={coverSrc}
-                              alt={item.title}
-                              loading="lazy"
-                              className="w-full aspect-[16/9] object-cover bg-[#edf1f7] mb-4"
-                            />
+                            <div className="mb-4 border border-[var(--smile-line)]">
+                              <UncroppedPhoto
+                                src={coverSrc}
+                                alt={item.title}
+                                heightClass="h-60 sm:h-72"
+                              />
+                            </div>
                           )}
-                          <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#5bb02a]">
+                          <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[var(--smile-green-text)]">
                             {item.dateLabel || new Date(item.publishedAt || Date.now()).toLocaleDateString()}
                           </p>
-                          <h3 className="mt-1.5 font-['Red_Hat_Display'] text-xl font-bold text-[#0b2a5e] leading-snug">
+                          <h3 className="mt-1.5 font-display text-xl font-bold text-[var(--smile-heading)] leading-snug">
                             {item.title}
                           </h3>
                           {item.summary && (
-                            <p className="mt-2 text-sm text-[#42526e] leading-relaxed">
+                            <p className="mt-2 text-sm text-[var(--smile-soft)] leading-relaxed">
                               {item.summary}
                             </p>
                           )}
                           {isExpanded && item.content && item.content !== item.summary && (
-                            <p className="mt-2 text-sm text-[#566681] leading-relaxed">
+                            <p className="mt-2 text-sm text-[var(--smile-muted)] leading-relaxed">
                               {item.content}
                             </p>
                           )}
@@ -191,7 +193,7 @@ export function NewsEventsPage() {
                               <button
                                 type="button"
                                 onClick={() => setExpandedId(isExpanded ? null : item._id)}
-                                className="text-[#0b2a5e] hover:text-[#5bb02a] underline underline-offset-2"
+                                className="text-[var(--smile-heading)] hover:text-[var(--smile-green-text)] underline underline-offset-2 cursor-pointer"
                               >
                                 {isExpanded ? 'Show less' : 'Read more'}
                               </button>
@@ -201,7 +203,7 @@ export function NewsEventsPage() {
                                 href={item.externalUrl}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="text-[#0b2a5e] hover:text-[#5bb02a] underline underline-offset-2"
+                                className="text-[var(--smile-green-text)] hover:underline underline-offset-2"
                               >
                                 External details ↗
                               </a>
@@ -219,7 +221,7 @@ export function NewsEventsPage() {
                   eyebrow="Milestones"
                   title="Achievements"
                   items={achievements}
-                  accentColor="border-[#0b2a5e]"
+                  accentColor="border-t-[var(--smile-rule)]"
                   emptyText="No recorded achievements yet."
                 />
               </div>

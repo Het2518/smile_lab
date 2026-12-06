@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, NavLink, Outlet } from 'react-router-dom';
-import { Menu, Moon, Sun, X, ShieldCheck, ArrowUp } from 'lucide-react';
+import { ArrowUp, Menu, Moon, ShieldCheck, Sun, X } from 'lucide-react';
 import { useBootstrap } from '../context/BootstrapContext.jsx';
 import { resolveAssetUrl } from '../services/api.js';
 
@@ -21,7 +21,6 @@ export function PublicLayout() {
 
   const settings = bootstrap?.settings;
   const rawHeaderNav = bootstrap?.navigation?.header || [];
-  // Filter out legacy /about, /projects, /facilities links if an old DB hasn't been re-seeded yet
   const filteredNav = rawHeaderNav.filter(
     (n) => !['/about', '/projects', '/facilities'].includes(n.path),
   );
@@ -37,10 +36,10 @@ export function PublicLayout() {
   const logoSrc = resolveAssetUrl(settings?.logoUrl || '/logo.png');
 
   return (
-    <div className="min-h-screen flex flex-col bg-[var(--smile-bg)] text-[var(--smile-ink)]">
+    <div className="min-h-screen flex flex-col bg-[var(--smile-bg)] text-[var(--smile-ink)] transition-colors duration-200">
       {/* Full-Width Sticky Navbar */}
-      <header className="sticky top-0 z-40 w-full bg-white/95 backdrop-blur border-b border-[#dde2ef] shadow-[0_2px_0_var(--smile-green)] text-[#0d1530]">
-        <div className="w-full px-4 sm:px-8 lg:px-12 flex items-center justify-between gap-4 h-18 py-2">
+      <header className="sticky top-0 z-40 w-full bg-[var(--smile-header-bg)] backdrop-blur border-b border-[var(--smile-line)] shadow-[0_2px_0_var(--smile-green)] text-[var(--smile-ink)]">
+        <div className="w-full max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 flex items-center justify-between gap-4 h-18 py-2">
           <Link
             to="/"
             className="flex items-center gap-3 shrink-0"
@@ -49,13 +48,13 @@ export function PublicLayout() {
             <img
               src={logoSrc}
               alt={`${settings?.shortName || 'SMILE Lab'} logo`}
-              className="h-12 sm:h-14 w-auto object-contain"
+              className="h-12 sm:h-14 w-auto object-contain bg-white rounded-md p-0.5"
             />
             <div className="hidden sm:block leading-tight">
-              <span className="block font-display font-extrabold text-base text-[#0b2a5e]">
+              <span className="block font-display font-extrabold text-base text-[var(--smile-heading)]">
                 {settings?.shortName || 'SMILE Lab'}
               </span>
-              <span className="block text-xs text-[#4a5677]">DAU, Gandhinagar</span>
+              <span className="block text-xs text-[var(--smile-soft)]">DAU, Gandhinagar</span>
             </div>
           </Link>
 
@@ -68,7 +67,7 @@ export function PublicLayout() {
                   href={item.path}
                   target="_blank"
                   rel="noreferrer"
-                  className="px-3 py-2 rounded-lg text-sm font-medium text-[#1d2b55] hover:bg-[#e8f4df] hover:text-[#0b2a5e] transition whitespace-nowrap"
+                  className="px-3 py-2 rounded-md text-sm font-medium text-[var(--smile-ink)] hover:bg-[var(--smile-hover)] hover:text-[var(--smile-green-text)] transition whitespace-nowrap"
                 >
                   {item.label}
                 </a>
@@ -78,10 +77,10 @@ export function PublicLayout() {
                   to={item.path}
                   end={item.path === '/'}
                   className={({ isActive }) =>
-                    `px-3 py-2 rounded-lg text-sm font-medium transition whitespace-nowrap ${
+                    `px-3 py-2 rounded-md text-sm font-medium transition whitespace-nowrap ${
                       isActive
-                        ? 'bg-[var(--smile-navy)] text-white'
-                        : 'text-[#1d2b55] hover:bg-[#e8f4df] hover:text-[#0b2a5e]'
+                        ? 'bg-[var(--smile-btn-bg)] text-white'
+                        : 'text-[var(--smile-ink)] hover:bg-[var(--smile-hover)] hover:text-[var(--smile-green-text)]'
                     }`
                   }
                 >
@@ -95,7 +94,7 @@ export function PublicLayout() {
             <button
               type="button"
               onClick={toggleTheme}
-              className="p-2 rounded-lg border border-[#dde2ef] text-[#1d2b55] hover:bg-[#f3f5fb] transition cursor-pointer"
+              className="p-2 rounded-md border border-[var(--smile-line)] text-[var(--smile-ink)] hover:bg-[var(--smile-hover)] transition cursor-pointer"
               aria-label={`Switch to ${themeMode === 'light' ? 'dark' : 'light'} mode`}
               title={`Switch to ${themeMode === 'light' ? 'dark' : 'light'} mode`}
             >
@@ -104,7 +103,7 @@ export function PublicLayout() {
 
             <Link
               to="/admin"
-              className="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-[#dde2ef] text-xs font-semibold text-[#0b2a5e] hover:bg-[#f3f5fb] transition"
+              className="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-md border border-[var(--smile-line)] text-xs font-semibold text-[var(--smile-heading)] hover:bg-[var(--smile-hover)] transition"
             >
               <ShieldCheck className="w-3.5 h-3.5 text-[var(--smile-green-text)]" />
               CMS
@@ -112,7 +111,7 @@ export function PublicLayout() {
 
             <button
               type="button"
-              className="xl:hidden p-2 rounded-lg border border-[#dde2ef] text-[#0b2a5e] hover:bg-[#f3f5fb] cursor-pointer"
+              className="xl:hidden p-2 rounded-md border border-[var(--smile-line)] text-[var(--smile-heading)] hover:bg-[var(--smile-hover)] cursor-pointer"
               onClick={() => setMobileOpen((v) => !v)}
               aria-expanded={mobileOpen}
               aria-label="Toggle navigation menu"
@@ -126,7 +125,7 @@ export function PublicLayout() {
         {mobileOpen && (
           <nav
             aria-label="Mobile navigation"
-            className="xl:hidden border-t border-[#dde2ef] bg-white px-4 sm:px-8 py-3 grid grid-cols-1 sm:grid-cols-2 gap-1"
+            className="xl:hidden border-t border-[var(--smile-line)] bg-[var(--smile-bg)] px-4 sm:px-8 py-3 grid grid-cols-1 sm:grid-cols-2 gap-1"
           >
             {headerNav.map((item) => (
               <NavLink
@@ -135,10 +134,10 @@ export function PublicLayout() {
                 end={item.path === '/'}
                 onClick={() => setMobileOpen(false)}
                 className={({ isActive }) =>
-                  `block px-3 py-2.5 rounded-lg text-sm font-medium ${
+                  `block px-3 py-2.5 rounded-md text-sm font-medium ${
                     isActive
-                      ? 'bg-[var(--smile-navy)] text-white'
-                      : 'text-[#1d2b55] hover:bg-[#e8f4df]'
+                      ? 'bg-[var(--smile-btn-bg)] text-white'
+                      : 'text-[var(--smile-ink)] hover:bg-[var(--smile-hover)]'
                   }`
                 }
               >
@@ -148,9 +147,9 @@ export function PublicLayout() {
             <Link
               to="/admin"
               onClick={() => setMobileOpen(false)}
-              className="flex items-center gap-2 px-3 py-2.5 rounded-lg text-sm font-semibold text-[#0b2a5e] border border-[#dde2ef] sm:col-span-2 mt-1"
+              className="flex items-center gap-2 px-3 py-2.5 rounded-md text-sm font-semibold text-[var(--smile-heading)] border border-[var(--smile-line)] sm:col-span-2 mt-1"
             >
-              <ShieldCheck className="w-4 h-4 text-[var(--smile-green)]" />
+              <ShieldCheck className="w-4 h-4 text-[var(--smile-green-text)]" />
               Admin CMS
             </Link>
           </nav>
@@ -160,7 +159,7 @@ export function PublicLayout() {
       {/* Top Announcements Ticker */}
       {tickerItems.length > 0 && (
         <div
-          className="smile-ticker flex items-stretch bg-[#e8f4df] text-[#0d1530] border-b border-[#cfe5bf] text-sm"
+          className="smile-ticker flex items-stretch bg-[var(--smile-ticker-bg)] text-[var(--smile-ink)] border-b border-[var(--smile-ticker-border)] text-sm"
           role="region"
           aria-label="Latest announcements"
         >
@@ -176,7 +175,7 @@ export function PublicLayout() {
                       key={`${dup}-${idx}`}
                       className="flex-none whitespace-nowrap px-6 py-2 font-semibold"
                     >
-                      <span className="text-[#2f7d12] mr-2" aria-hidden="true">
+                      <span className="text-[var(--smile-green-text)] mr-2" aria-hidden="true">
                         ★
                       </span>
                       {text}
@@ -196,13 +195,13 @@ export function PublicLayout() {
 
       {/* Full-Width Academic Footer */}
       <footer className="w-full bg-[#06122e] text-[#a9b9e0] border-t border-[#182d63]">
-        <div className="w-full px-4 sm:px-8 lg:px-12 py-10">
+        <div className="w-full max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 py-10">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8 items-start">
             <div className="flex items-start gap-4">
               <img
                 src={logoSrc}
                 alt="SMILE Lab"
-                className="h-14 w-auto bg-white rounded-xl p-1.5 shrink-0"
+                className="h-14 w-auto bg-white rounded-md p-1.5 shrink-0"
               />
               <div>
                 <h2 className="text-white font-display font-bold text-lg">
