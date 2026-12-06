@@ -2,14 +2,7 @@ import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import {
-  CheckCircle2,
-  ExternalLink,
-  FileUp,
-  GraduationCap,
-  Send,
-  Sparkles,
-} from 'lucide-react';
+import { CheckCircle2, FileUp, Send } from 'lucide-react';
 import { PageMeta } from '../../components/PageMeta.jsx';
 import { useBootstrap } from '../../context/BootstrapContext.jsx';
 import { useToast } from '../../context/ToastContext.jsx';
@@ -160,72 +153,83 @@ export function OpeningsPage() {
         title="Openings"
         description="Current research openings for PhD, M.Tech, B.Tech projects, and Research Internships at SMILE Lab, DAU Gandhinagar."
       />
-      <section className="w-full bg-[var(--smile-navy)] text-white py-12 px-4 sm:px-8 lg:px-14">
-        <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-white/10 text-[#9be06a]">
-          <Sparkles className="w-3.5 h-3.5" /> Join SMILE Lab
-        </span>
-        <h1 className="text-3xl sm:text-5xl font-extrabold mt-2">Openings &amp; Recruitment</h1>
-        <p className="text-[#d4ddf5] text-base sm:text-lg max-w-3xl mt-3">
-          We welcome curious, self-driven researchers and students passionate about Biomedical Signal Processing, ECG &amp; Medical Imaging, Brain-Computer Interfaces, HAR, and Explainable Health AI.
-        </p>
+      <section className="border-b border-[#dde3ee] bg-white">
+        <div className="w-full max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 py-12 lg:py-16">
+          <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#5bb02a]">
+            Join Our Laboratory
+          </p>
+          <h1 className="mt-2 font-['Red_Hat_Display'] text-3xl sm:text-4xl lg:text-5xl font-bold text-[#0b2a5e] tracking-tight">
+            Openings &amp; Recruitment
+          </h1>
+          <p className="mt-3 text-base sm:text-lg text-[#4e5d78] max-w-3xl leading-relaxed">
+            We welcome motivated scholars and students interested in biomedical signal processing,
+            ECG and medical imaging, brain-computer interfaces, human activity recognition, and explainable health AI.
+          </p>
+        </div>
       </section>
 
-      <section className="w-full px-4 sm:px-8 lg:px-14 py-12 space-y-12">
+      <section className="w-full max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 py-12 space-y-12">
         {/* Active PhD Call (KDM Lab structured callout) */}
         {opening?.isActive && (
-          <article className="rounded-2xl border border-[var(--smile-line)] bg-[var(--smile-surface)] p-6 sm:p-8 border-t-[6px] border-t-[var(--smile-green)]">
-            <div className="flex flex-wrap items-start justify-between gap-4 mb-5">
+          <article className="border-t-2 border-t-[#5bb02a] border border-[#dde3ee] bg-white p-6 sm:p-8">
+            <div className="flex flex-wrap items-start justify-between gap-4 pb-5 border-b border-[#eaedf4]">
               <div>
-                <span className="inline-block bg-[#e8f4df] text-[#2f7d12] font-bold text-xs px-3 py-1 rounded-full">
+                <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#5bb02a]">
                   {opening.badge || 'Current opening'}
-                </span>
-                <h2 className="text-2xl sm:text-3xl font-extrabold mt-2">{opening.title}</h2>
-                <p className="text-sm text-[var(--smile-soft)] mt-1">{opening.subtitle}</p>
+                </p>
+                <h2 className="font-['Red_Hat_Display'] text-2xl sm:text-3xl font-bold text-[#0b2a5e] mt-1">
+                  {opening.title}
+                </h2>
+                <p className="text-sm text-[#4e5d78] mt-1">{opening.subtitle}</p>
               </div>
-              <div className="bg-[var(--smile-navy)] text-white rounded-xl px-5 py-3 text-center">
-                <span className="block text-xs text-[#cfd9f5]">Application Deadline</span>
-                <b className="font-display text-lg text-[#9be06a]">{opening.deadlineText}</b>
+              <div className="border border-[#dde3ee] bg-[#f8fafe] px-5 py-3 text-left sm:text-right">
+                <span className="block text-[11px] font-bold uppercase tracking-[0.14em] text-[#5d6c87]">
+                  Application Deadline
+                </span>
+                <b className="font-['Red_Hat_Display'] text-lg text-[#0b2a5e]">{opening.deadlineText}</b>
               </div>
             </div>
 
-            <div className="grid grid-cols-1 lg:grid-cols-[1.3fr_1fr] gap-6">
-              <div>
-                <p className="text-sm sm:text-base text-[var(--smile-soft)] mb-3">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 pt-6">
+              <div className="lg:col-span-8">
+                <p className="text-sm sm:text-base text-[#35445e] leading-relaxed mb-4">
                   {opening.description}
                 </p>
-                <h3 className="font-bold text-sm mb-2">Focus Areas</h3>
-                <ul className="list-disc pl-5 text-sm space-y-1 text-[var(--smile-soft)]">
+                <h3 className="text-xs font-bold uppercase tracking-[0.16em] text-[#0b2a5e] mb-2">
+                  Focus Areas
+                </h3>
+                <ul className="list-disc pl-5 text-sm space-y-1 text-[#4e5d78]">
                   {(opening.researchAreas || []).map((area) => (
                     <li key={area}>{area}</li>
                   ))}
                 </ul>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-1 gap-2.5 text-sm">
-                <div className="rounded-xl border border-[var(--smile-line)] bg-[var(--smile-bg)] p-3.5">
-                  <div className="text-xs font-semibold text-[var(--smile-soft)]">Positions</div>
-                  <div className="font-bold mt-0.5">{opening.positions}</div>
+              <dl className="lg:col-span-4 divide-y divide-[#eaedf4] border-t border-b border-[#eaedf4] text-sm self-start">
+                <div className="py-3 flex justify-between gap-4">
+                  <dt className="text-xs font-semibold uppercase tracking-wider text-[#5d6c87]">Positions</dt>
+                  <dd className="font-semibold text-[#0b2a5e] text-right">{opening.positions}</dd>
                 </div>
-                <div className="rounded-xl border border-[var(--smile-line)] bg-[var(--smile-bg)] p-3.5">
-                  <div className="text-xs font-semibold text-[var(--smile-soft)]">Faculty Mentor</div>
-                  <div className="font-bold mt-0.5">{opening.mentor}</div>
+                <div className="py-3 flex justify-between gap-4">
+                  <dt className="text-xs font-semibold uppercase tracking-wider text-[#5d6c87]">Faculty Mentor</dt>
+                  <dd className="font-semibold text-[#0b2a5e] text-right">{opening.mentor}</dd>
                 </div>
-                <div className="rounded-xl border border-[var(--smile-line)] bg-[var(--smile-bg)] p-3.5">
-                  <div className="text-xs font-semibold text-[var(--smile-soft)]">Fellowship / Stipend</div>
-                  <div className="font-bold mt-0.5">{opening.stipend}</div>
+                <div className="py-3 flex justify-between gap-4">
+                  <dt className="text-xs font-semibold uppercase tracking-wider text-[#5d6c87]">Fellowship / Stipend</dt>
+                  <dd className="font-semibold text-[#0b2a5e] text-right">{opening.stipend}</dd>
                 </div>
-              </div>
+              </dl>
             </div>
 
-            <div className="flex flex-wrap gap-3 mt-6">
+            <div className="flex flex-wrap gap-5 mt-6 pt-5 border-t border-[#eaedf4] text-sm font-semibold">
               {opening.applyUrl && (
                 <a
                   href={opening.applyUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-[var(--smile-navy)] text-white text-xs sm:text-sm font-semibold hover:opacity-95"
+                  className="text-[#0b2a5e] hover:text-[#5bb02a] underline underline-offset-4"
                 >
-                  University Portal Link <ExternalLink className="w-4 h-4" />
+                  University Admissions Portal ↗
                 </a>
               )}
               {opening.facultyProfileUrl && (
@@ -233,9 +237,9 @@ export function OpeningsPage() {
                   href={opening.facultyProfileUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg border border-[var(--smile-line)] bg-[var(--smile-bg)] text-xs sm:text-sm font-semibold hover:border-[var(--smile-green)]"
+                  className="text-[#0b2a5e] hover:text-[#5bb02a] underline underline-offset-4"
                 >
-                  Dr. Ankit Vijayvargiya Profile <ExternalLink className="w-4 h-4" />
+                  Dr. Ankit Vijayvargiya Official Profile ↗
                 </a>
               )}
             </div>
@@ -244,33 +248,34 @@ export function OpeningsPage() {
 
         {/* Recruitment Tracks & Requirements */}
         <div>
-          <h2 className="text-2xl sm:text-3xl font-extrabold flex items-center gap-2 mb-6">
-            <GraduationCap className="w-7 h-7 text-[var(--smile-green)]" />
-            Research Opportunities &amp; Eligibility
+          <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#5bb02a]">
+            Opportunities
+          </p>
+          <h2 className="font-['Red_Hat_Display'] text-2xl sm:text-3xl font-bold text-[#0b2a5e] mt-1 mb-6">
+            Research Tracks &amp; Eligibility
           </h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-5">
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-8 border-t border-b border-[#dde3ee] py-8">
             {OPPORTUNITY_TRACKS.map((track) => (
-              <div
-                key={track.title}
-                className="rounded-2xl border border-[var(--smile-line)] bg-[var(--smile-surface)] p-5 flex flex-col justify-between gap-3"
-              >
-                <div>
-                  <h3 className="font-bold text-lg">{track.title}</h3>
-                  <p className="text-xs font-semibold text-[var(--smile-green-text)] mt-2">
-                    Eligibility: {track.eligibility}
-                  </p>
-                  <p className="text-sm text-[var(--smile-soft)] mt-2 leading-relaxed">
-                    {track.details}
-                  </p>
-                </div>
+              <div key={track.title} className="space-y-2">
+                <h3 className="font-['Red_Hat_Display'] font-bold text-lg text-[#0b2a5e]">
+                  {track.title}
+                </h3>
+                <p className="text-xs font-semibold text-[#44931d]">
+                  Eligibility: {track.eligibility}
+                </p>
+                <p className="text-sm text-[#4e5d78] leading-relaxed">
+                  {track.details}
+                </p>
               </div>
             ))}
           </div>
 
-          <div className="mt-6 rounded-2xl border border-[var(--smile-line)] bg-[var(--smile-bg)] p-6 grid grid-cols-1 md:grid-cols-2 gap-6 text-sm">
+          <div className="mt-8 grid grid-cols-1 md:grid-cols-2 gap-8 text-sm">
             <div>
-              <h3 className="font-bold text-base mb-2">Expected Technical Skills</h3>
-              <ul className="list-disc pl-5 space-y-1 text-[var(--smile-soft)]">
+              <h3 className="font-['Red_Hat_Display'] font-bold text-base text-[#0b2a5e] mb-2">
+                Expected Technical Skills
+              </h3>
+              <ul className="list-disc pl-5 space-y-1 text-[#4e5d78]">
                 <li>Proficiency in Python and scientific libraries (NumPy, SciPy, scikit-learn)</li>
                 <li>Deep learning frameworks (PyTorch or TensorFlow)</li>
                 <li>Signal processing / time-series or computer vision fundamentals</li>
@@ -278,13 +283,15 @@ export function OpeningsPage() {
               </ul>
             </div>
             <div>
-              <h3 className="font-bold text-base mb-2">How to Apply (2-Step Process)</h3>
-              <ol className="list-decimal pl-5 space-y-1 text-[var(--smile-soft)]">
+              <h3 className="font-['Red_Hat_Display'] font-bold text-base text-[#0b2a5e] mb-2">
+                How to Apply (2-Step Process)
+              </h3>
+              <ol className="list-decimal pl-5 space-y-1 text-[#4e5d78]">
                 <li>
-                  <strong>Step 1:</strong> Complete the SMILE Lab application form below with your background, research interest, and PDF CV.
+                  <strong className="text-[#0b2a5e]">Step 1:</strong> Complete the SMILE Lab application form below with your background, research interest, and PDF CV.
                 </li>
                 <li>
-                  <strong>Step 2:</strong> Shortlisted candidates will be contacted via email for an academic discussion with Dr. Ankit Vijayvargiya.
+                  <strong className="text-[#0b2a5e]">Step 2:</strong> Shortlisted candidates will be contacted via email for an academic discussion with Dr. Ankit Vijayvargiya.
                 </li>
               </ol>
             </div>

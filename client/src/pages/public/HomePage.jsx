@@ -1,88 +1,49 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import {
-  Activity,
-  ArrowRight,
-  Brain,
-  CheckCircle2,
-  ChevronLeft,
-  ChevronRight,
-  Compass,
-  Cpu,
-  ExternalLink,
-  Eye,
-  Footprints,
-  HeartPulse,
-  Mail,
-  Pause,
-  Play,
-  ScanLine,
-  ShieldCheck,
-  Target,
-} from 'lucide-react';
+import { ArrowRight, ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react';
 import { BiosignalMonitor } from '../../components/BiosignalMonitor.jsx';
 import { PageMeta } from '../../components/PageMeta.jsx';
 import { PageSkeleton } from '../../components/Skeleton.jsx';
 import { useBootstrap } from '../../context/BootstrapContext.jsx';
 import { resolveAssetUrl } from '../../services/api.js';
 
-const AREA_ICONS = {
-  activity: Activity,
-  brain: Brain,
-  footprints: Footprints,
-  cpu: Cpu,
-  'heart-pulse': HeartPulse,
-  'scan-line': ScanLine,
-  'shield-check': ShieldCheck,
-};
-
 const DEFAULT_SLIDES = [
   {
     imageUrl: '/uploads/seed/g3.jpg',
     title: 'AI for Healthcare, Biosignals & Rehabilitation',
     caption: '47th IEEE EMBS International Conference (EMBC 2025), Copenhagen, Denmark',
-    ctaLabel: 'Explore Research & Projects',
+    ctaLabel: 'Research & Projects',
     ctaHref: '/research',
   },
   {
     imageUrl: '/uploads/seed/g5.jpg',
     title: 'Brain-Computer Interfaces & Wearable Sensing',
-    caption: 'Evaluating wearable EEG and multi-channel neuromuscular telemetry systems',
-    ctaLabel: 'View Open Positions',
+    caption: 'Wearable EEG and multi-channel neuromuscular telemetry systems',
+    ctaLabel: 'Openings',
     ctaHref: '/openings',
   },
   {
     imageUrl: '/uploads/seed/g4.jpg',
     title: 'International Research Collaboration',
-    caption: 'SMILE Lab with international biomedical engineering researchers at IEEE EMBC 2025',
-    ctaLabel: 'Meet Our Team',
+    caption: 'SMILE Lab researchers at IEEE EMBC 2025, Copenhagen',
+    ctaLabel: 'People',
     ctaHref: '/people',
   },
   {
     imageUrl: '/uploads/seed/g1.jpg',
     title: 'National AI & Computational Thinking Initiatives',
     caption: 'Launch of the CT & AI Curriculum for Classes III–VIII, Vigyan Bhawan, New Delhi',
-    ctaLabel: 'Latest News',
+    ctaLabel: 'News',
     ctaHref: '/news',
   },
   {
     imageUrl: '/uploads/seed/g2.jpg',
-    title: 'Translational Biomedical Publications',
-    caption: 'Connecting academic signal intelligence with clinical diagnostics and rehabilitation',
-    ctaLabel: 'Browse Publications',
+    title: 'Translational Biomedical Research',
+    caption: 'Connecting physiological signal intelligence with clinical diagnostics',
+    ctaLabel: 'Publications',
     ctaHref: '/publications',
   },
 ];
-
-function getInitials(name = '') {
-  return name
-    .replace(/^Dr\.\s*/i, '')
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((p) => p[0].toUpperCase())
-    .join('');
-}
 
 export function HomePage() {
   const { bootstrap, isLoading } = useBootstrap();
@@ -121,10 +82,7 @@ export function HomePage() {
   const about = settings?.about || {};
   const pi = researchers.find((r) => r.category === 'faculty') || researchers[0];
   const currentSlide = slides[slideIdx % slides.length] || slides[0];
-  const announcements = latestNews.filter((n) => n.type === 'announcement').slice(0, 4);
-  const achievements = latestNews
-    .filter((n) => ['achievement', 'award'].includes(n.type))
-    .slice(0, 4);
+  const highlights = latestNews.slice(0, 5);
   const opening = settings?.openingBanner;
 
   const goPrev = () => setSlideIdx((prev) => (prev - 1 + slides.length) % slides.length);
@@ -134,10 +92,10 @@ export function HomePage() {
     <>
       <PageMeta />
 
-      {/* 1. FULL-WIDTH HERO IMAGE SLIDESHOW (Raman Lab Reference) */}
+      {/* 1. FULL-WIDTH HERO SLIDESHOW */}
       <section
-        aria-label="SMILE Lab Showcase Slideshow"
-        className="relative w-full h-[460px] sm:h-[540px] lg:h-[620px] bg-[#06122e] text-white overflow-hidden"
+        aria-label="SMILE Lab Showcase"
+        className="relative w-full h-[430px] sm:h-[520px] lg:h-[580px] bg-[#06122e] text-white overflow-hidden"
       >
         {slides.map((slide, idx) => (
           <div
@@ -150,50 +108,46 @@ export function HomePage() {
             <img
               src={resolveAssetUrl(slide.imageUrl)}
               alt={slide.title || hero.heading}
-              className="w-full h-full object-cover object-[center_30%]"
+              className="w-full h-full object-cover object-[center_28%]"
             />
-            <div className="absolute inset-0 bg-gradient-to-r from-[#06122e]/92 via-[#0b2a5e]/72 to-[#06122e]/35" />
+            <div className="absolute inset-0 bg-gradient-to-t from-[#06122e]/95 via-[#06122e]/55 to-[#06122e]/25" />
           </div>
         ))}
 
-        {/* Hero Overlay Content */}
-        <div className="relative z-20 h-full w-full px-5 sm:px-16 lg:px-20 flex flex-col justify-end pb-16 sm:pb-18">
-          <div className="max-w-4xl">
-            <span className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-[#5bb02a] text-white mb-3">
-              {hero.subheading || settings?.tagline}
-            </span>
-            <h1 className="text-3xl sm:text-5xl lg:text-6xl font-extrabold leading-[1.06] text-white">
-              {hero.heading || settings?.labName}
-            </h1>
-            <p className="text-sm sm:text-lg text-[#e1e8fa] mt-3 max-w-2xl leading-relaxed">
-              {currentSlide?.caption || hero.description}
-            </p>
-            <div className="flex flex-wrap items-center gap-3 mt-6">
-              <Link
-                to={currentSlide?.ctaHref || hero.primaryCtaHref || '/research'}
-                className="inline-flex items-center gap-2 min-h-[44px] px-5 rounded-lg bg-[var(--smile-green)] hover:opacity-95 text-white font-semibold text-sm transition"
-              >
-                {currentSlide?.ctaLabel || hero.primaryCtaLabel || 'Explore Research'}
-                <ArrowRight className="w-4 h-4" />
-              </Link>
-              <Link
-                to="/openings"
-                className="inline-flex items-center gap-2 min-h-[44px] px-5 rounded-lg border border-white/40 bg-white/10 backdrop-blur-sm hover:bg-white/20 text-white font-semibold text-sm transition"
-              >
-                Join Our Lab
-              </Link>
-            </div>
+        <div className="relative z-20 h-full w-full px-5 sm:px-14 lg:px-20 flex flex-col justify-end pb-16 sm:pb-18">
+          <p className="text-xs sm:text-sm font-semibold tracking-wide text-[#9be06a] uppercase mb-2">
+            {settings?.institution || 'Dhirubhai Ambani University (formerly DA-IICT), Gandhinagar'}
+          </p>
+          <h1 className="text-3xl sm:text-5xl lg:text-[3.5rem] font-extrabold leading-[1.06] text-white max-w-4xl">
+            {hero.heading || settings?.labName}
+          </h1>
+          <p className="text-sm sm:text-base text-[#dce4f7] mt-3 max-w-2xl leading-relaxed">
+            {currentSlide?.caption || hero.description}
+          </p>
+          <div className="flex flex-wrap items-center gap-4 mt-5">
+            <Link
+              to={currentSlide?.ctaHref || '/research'}
+              className="inline-flex items-center gap-2 min-h-[42px] px-5 rounded-md bg-[var(--smile-green)] hover:opacity-95 text-white font-semibold text-sm transition"
+            >
+              {currentSlide?.ctaLabel || 'Explore Research'}
+              <ArrowRight className="w-4 h-4" />
+            </Link>
+            <Link
+              to="/openings"
+              className="text-sm font-semibold text-white underline underline-offset-4 hover:text-[#9be06a]"
+            >
+              Join our lab →
+            </Link>
           </div>
         </div>
 
-        {/* Slideshow Controls: Prev / Next + Pagination Dots + Pause */}
         {slides.length > 1 && (
           <>
             <button
               type="button"
               onClick={goPrev}
               aria-label="Previous slide"
-              className="hidden sm:flex absolute left-4 lg:left-6 top-1/2 -translate-y-1/2 z-30 w-10 h-10 rounded-full bg-[#06122e]/70 hover:bg-[#0b2a5e] border border-white/20 text-white items-center justify-center transition cursor-pointer"
+              className="hidden sm:flex absolute left-4 top-1/2 -translate-y-1/2 z-30 w-9 h-9 rounded-full bg-black/45 hover:bg-black/70 text-white items-center justify-center transition cursor-pointer"
             >
               <ChevronLeft className="w-5 h-5" />
             </button>
@@ -201,12 +155,12 @@ export function HomePage() {
               type="button"
               onClick={goNext}
               aria-label="Next slide"
-              className="hidden sm:flex absolute right-4 lg:right-6 top-1/2 -translate-y-1/2 z-30 w-10 h-10 rounded-full bg-[#06122e]/70 hover:bg-[#0b2a5e] border border-white/20 text-white items-center justify-center transition cursor-pointer"
+              className="hidden sm:flex absolute right-4 top-1/2 -translate-y-1/2 z-30 w-9 h-9 rounded-full bg-black/45 hover:bg-black/70 text-white items-center justify-center transition cursor-pointer"
             >
               <ChevronRight className="w-5 h-5" />
             </button>
 
-            <div className="absolute bottom-4 left-5 sm:left-16 lg:left-20 right-5 sm:right-16 lg:right-20 z-30 flex items-center justify-between gap-3">
+            <div className="absolute bottom-4 left-5 sm:left-14 lg:left-20 right-5 sm:right-14 lg:right-20 z-30 flex items-center justify-between gap-3">
               <div className="flex items-center gap-2" role="tablist" aria-label="Slide selector">
                 {slides.map((s, idx) => (
                   <button
@@ -214,10 +168,10 @@ export function HomePage() {
                     type="button"
                     role="tab"
                     aria-selected={idx === slideIdx}
-                    aria-label={`Show slide ${idx + 1}: ${s.title}`}
+                    aria-label={`Slide ${idx + 1}: ${s.title}`}
                     onClick={() => setSlideIdx(idx)}
-                    className={`h-2.5 rounded-full transition-all cursor-pointer ${
-                      idx === slideIdx ? 'w-8 bg-[#5bb02a]' : 'w-2.5 bg-white/50 hover:bg-white'
+                    className={`h-2 rounded-full transition-all cursor-pointer ${
+                      idx === slideIdx ? 'w-7 bg-[#5bb02a]' : 'w-2 bg-white/50 hover:bg-white'
                     }`}
                   />
                 ))}
@@ -228,7 +182,7 @@ export function HomePage() {
                   type="button"
                   onClick={goPrev}
                   aria-label="Previous slide"
-                  className="sm:hidden w-8 h-8 rounded-full bg-[#06122e]/75 border border-white/20 text-white flex items-center justify-center cursor-pointer"
+                  className="sm:hidden w-8 h-8 rounded-full bg-black/50 text-white flex items-center justify-center cursor-pointer"
                 >
                   <ChevronLeft className="w-4 h-4" />
                 </button>
@@ -236,7 +190,7 @@ export function HomePage() {
                   type="button"
                   onClick={goNext}
                   aria-label="Next slide"
-                  className="sm:hidden w-8 h-8 rounded-full bg-[#06122e]/75 border border-white/20 text-white flex items-center justify-center cursor-pointer"
+                  className="sm:hidden w-8 h-8 rounded-full bg-black/50 text-white flex items-center justify-center cursor-pointer"
                 >
                   <ChevronRight className="w-4 h-4" />
                 </button>
@@ -244,9 +198,9 @@ export function HomePage() {
                   type="button"
                   onClick={() => setPaused((p) => !p)}
                   aria-label={paused ? 'Resume slideshow' : 'Pause slideshow'}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#06122e]/75 hover:bg-[#0b2a5e] border border-white/20 text-xs font-semibold text-white cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-black/50 hover:bg-black/70 text-xs font-medium text-white cursor-pointer"
                 >
-                  {paused ? <Play className="w-3.5 h-3.5" /> : <Pause className="w-3.5 h-3.5" />}
+                  {paused ? <Play className="w-3 h-3" /> : <Pause className="w-3 h-3" />}
                   {paused ? 'Play' : 'Pause'}
                 </button>
               </div>
@@ -255,255 +209,179 @@ export function HomePage() {
         )}
       </section>
 
-      {/* 2. MERGED ABOUT THE LABORATORY SECTION (Directly Below Hero, Full Width) */}
-      <section className="w-full px-4 sm:px-8 lg:px-14 py-14 sm:py-16 bg-[var(--smile-bg)]">
-        <div className="grid grid-cols-1 xl:grid-cols-[1.2fr_1fr] gap-10 items-start">
-          <div className="space-y-6">
+      {/* 2. MERGED ABOUT SECTION — CLEAN ACADEMIC PROSE + TELEMETRY MONITOR */}
+      <section className="w-full px-5 sm:px-10 lg:px-16 py-14 bg-[var(--smile-bg)]">
+        <div className="grid grid-cols-1 xl:grid-cols-[1.1fr_1fr] gap-12 items-start">
+          <div className="space-y-7">
             <div>
-              <span className="text-xs font-bold uppercase tracking-wider text-[var(--smile-green-text)]">
-                {settings?.institution}
-              </span>
-              <h2 className="text-3xl sm:text-4xl font-extrabold mt-1">
-                About {settings?.shortName || 'SMILE Lab'}
+              <h2 className="text-2xl sm:text-3xl font-extrabold text-[var(--smile-ink)]">
+                About the Laboratory
               </h2>
-              <p className="text-[var(--smile-soft)] text-base sm:text-lg mt-3 leading-relaxed">
+              <p className="text-[var(--smile-soft)] text-base sm:text-[17px] mt-3 leading-relaxed">
                 {about.overview || hero.description}
               </p>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-              <div className="rounded-2xl border border-[var(--smile-line)] bg-[var(--smile-surface)] p-5">
-                <div className="flex items-center gap-2.5 mb-2">
-                  <Eye className="w-5 h-5 text-[var(--smile-green)]" />
-                  <h3 className="font-bold text-lg">Vision</h3>
-                </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 pt-5 border-t border-[var(--smile-line)]">
+              <div>
+                <h3 className="font-bold text-sm uppercase tracking-wider text-[var(--smile-green-text)] mb-1.5">
+                  Vision
+                </h3>
                 <p className="text-sm text-[var(--smile-soft)] leading-relaxed">{about.vision}</p>
               </div>
-              <div className="rounded-2xl border border-[var(--smile-line)] bg-[var(--smile-surface)] p-5">
-                <div className="flex items-center gap-2.5 mb-2">
-                  <Target className="w-5 h-5 text-[var(--smile-green)]" />
-                  <h3 className="font-bold text-lg">Mission</h3>
-                </div>
+              <div>
+                <h3 className="font-bold text-sm uppercase tracking-wider text-[var(--smile-green-text)] mb-1.5">
+                  Mission
+                </h3>
                 <p className="text-sm text-[var(--smile-soft)] leading-relaxed">{about.mission}</p>
               </div>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-              <div className="rounded-2xl border border-[var(--smile-line)] p-5">
-                <h3 className="font-bold text-base flex items-center gap-2 mb-2">
-                  <Compass className="w-4 h-4 text-[var(--smile-green)]" />
-                  Research Philosophy
-                </h3>
-                <p className="text-sm text-[var(--smile-soft)] leading-relaxed">{about.philosophy}</p>
-              </div>
-              <div className="rounded-2xl border border-[var(--smile-line)] p-5">
-                <h3 className="font-bold text-base flex items-center gap-2 mb-2">
-                  <Cpu className="w-4 h-4 text-[var(--smile-green)]" />
-                  Research Approach
-                </h3>
-                <p className="text-sm text-[var(--smile-soft)] leading-relaxed">{about.approach}</p>
-              </div>
-            </div>
-
             {about.objectives?.length > 0 && (
-              <div>
-                <h3 className="font-bold text-lg mb-3">Core Research Objectives</h3>
-                <ul className="grid grid-cols-1 md:grid-cols-2 gap-2.5 text-sm">
+              <div className="pt-5 border-t border-[var(--smile-line)]">
+                <h3 className="font-bold text-sm uppercase tracking-wider text-[var(--smile-green-text)] mb-2.5">
+                  Research Objectives
+                </h3>
+                <ul className="space-y-1.5 text-sm text-[var(--smile-soft)] list-disc pl-5">
                   {about.objectives.map((obj, idx) => (
-                    <li key={idx} className="flex items-start gap-2.5">
-                      <CheckCircle2 className="w-4 h-4 text-[var(--smile-green)] shrink-0 mt-1" />
-                      <span className="text-[var(--smile-soft)]">{obj}</span>
-                    </li>
+                    <li key={idx}>{obj}</li>
                   ))}
                 </ul>
               </div>
             )}
-          </div>
 
-          {/* Interactive Clinical Biosignal Monitor + Key Lab Stats */}
-          <div className="space-y-6">
-            {hero.monitorEnabled !== false && (
-              <div className="rounded-2xl overflow-hidden shadow-lg">
-                <BiosignalMonitor />
-              </div>
-            )}
-
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 rounded-2xl border border-[var(--smile-line)] bg-[var(--smile-surface)] p-5">
-              <div className="border-l-4 border-[var(--smile-green)] pl-3">
-                <div className="font-display font-extrabold text-2xl sm:text-3xl">
+            <div className="flex flex-wrap gap-8 pt-4 border-t border-[var(--smile-line)]">
+              <div>
+                <div className="font-display font-extrabold text-3xl text-[var(--smile-ink)]">
                   {stats.totalPublications || 0}
                 </div>
                 <div className="text-xs text-[var(--smile-soft)]">Publications &amp; Patents</div>
               </div>
-              <div className="border-l-4 border-[var(--smile-green)] pl-3">
-                <div className="font-display font-extrabold text-2xl sm:text-3xl">
+              <div>
+                <div className="font-display font-extrabold text-3xl text-[var(--smile-ink)]">
                   {stats.journalArticles || 0}
                 </div>
                 <div className="text-xs text-[var(--smile-soft)]">Journal Articles</div>
               </div>
-              <div className="border-l-4 border-[var(--smile-green)] pl-3">
-                <div className="font-display font-extrabold text-2xl sm:text-3xl">
+              <div>
+                <div className="font-display font-extrabold text-3xl text-[var(--smile-ink)]">
                   {stats.activeProjects || 0}
                 </div>
-                <div className="text-xs text-[var(--smile-soft)]">Research Projects</div>
+                <div className="text-xs text-[var(--smile-soft)]">Active &amp; Completed Projects</div>
               </div>
-              <div className="border-l-4 border-[var(--smile-green)] pl-3">
-                <div className="font-display font-extrabold text-2xl sm:text-3xl">
+              <div>
+                <div className="font-display font-extrabold text-3xl text-[var(--smile-ink)]">
                   {stats.teamMembers || 0}
                 </div>
-                <div className="text-xs text-[var(--smile-soft)]">Lab Researchers</div>
+                <div className="text-xs text-[var(--smile-soft)]">Team Members</div>
               </div>
             </div>
+          </div>
+
+          <div>
+            {hero.monitorEnabled !== false && <BiosignalMonitor />}
           </div>
         </div>
       </section>
 
-      {/* 3. RESEARCH THEMES OVERVIEW */}
-      <section className="w-full px-4 sm:px-8 lg:px-14 py-14 bg-[var(--smile-surface)] border-y border-[var(--smile-line)]">
-        <div className="flex flex-wrap items-end justify-between gap-4 mb-8">
-          <div>
-            <h2 className="text-3xl sm:text-4xl font-extrabold">Research Areas</h2>
-            <p className="text-[var(--smile-soft)] mt-1.5 text-base max-w-2xl">
-              Investigations spanning Human Activity Recognition, ECG &amp; Biosignals, Brain-Computer Interfaces, and Tiny Object Detection.
-            </p>
-          </div>
+      {/* 3. RESEARCH AREAS — CLEAN EDITORIAL GRID (NO BOXED ICON CARDS) */}
+      <section className="w-full px-5 sm:px-10 lg:px-16 py-14 bg-[var(--smile-surface)] border-y border-[var(--smile-line)]">
+        <div className="flex flex-wrap items-baseline justify-between gap-4 mb-8">
+          <h2 className="text-2xl sm:text-3xl font-extrabold">Research Focus</h2>
           <Link
             to="/research"
-            className="inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--smile-green-text)] hover:underline"
+            className="text-sm font-semibold text-[var(--smile-green-text)] hover:underline"
           >
-            Explore Research &amp; Projects <ArrowRight className="w-4 h-4" />
+            View all themes &amp; projects →
           </Link>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
-          {researchAreas.slice(0, 6).map((area) => {
-            const Icon = AREA_ICONS[area.iconKey] || Activity;
-            return (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-10 gap-y-8">
+          {researchAreas.slice(0, 6).map((area) => (
+            <div key={area._id} className="pt-4 border-t-2 border-[var(--smile-navy)]">
               <Link
-                key={area._id}
                 to={`/research?area=${area.slug}`}
-                className="group rounded-2xl border border-[var(--smile-line)] bg-[var(--smile-bg)] p-6 hover:border-[var(--smile-green)] transition flex flex-col justify-between"
+                className="font-display font-bold text-lg hover:text-[var(--smile-green-text)] transition block"
               >
-                <div>
-                  <div className="flex items-center gap-3 mb-3">
-                    <div className="w-11 h-11 rounded-xl bg-[var(--smile-navy)] flex items-center justify-center shrink-0">
-                      <Icon className="w-5 h-5 text-[#5bb02a]" />
-                    </div>
-                    <h3 className="text-lg font-bold group-hover:text-[var(--smile-green-text)] transition">
-                      {area.title}
-                    </h3>
-                  </div>
-                  <p className="text-sm text-[var(--smile-soft)] leading-relaxed">{area.summary}</p>
-                </div>
-                <div className="flex flex-wrap gap-1.5 mt-4">
-                  {(area.keywords || []).slice(0, 4).map((kw) => (
-                    <span
-                      key={kw}
-                      className="text-xs px-2.5 py-0.5 rounded-full bg-[#5bb02a]/12 text-[var(--smile-green-text)] font-medium"
-                    >
-                      {kw}
-                    </span>
-                  ))}
-                </div>
+                {area.title}
               </Link>
-            );
-          })}
+              <p className="text-sm text-[var(--smile-soft)] mt-2 leading-relaxed">
+                {area.summary}
+              </p>
+            </div>
+          ))}
         </div>
       </section>
 
-      {/* 4. PRINCIPAL INVESTIGATOR SPOTLIGHT */}
+      {/* 4. FACULTY LEAD — CLEAN HORIZONTAL PROFILE */}
       {pi && (
-        <section className="w-full px-4 sm:px-8 lg:px-14 py-14 bg-[var(--smile-bg)]">
-          <div className="grid grid-cols-1 lg:grid-cols-[200px_1fr_0.9fr] gap-8 items-start">
-            <div className="w-44 aspect-[4/5] rounded-2xl bg-[var(--smile-navy)] overflow-hidden relative shadow-[0_0_0_1px_var(--smile-line),inset_0_-5px_0_var(--smile-green)]">
-              {pi.photoUrl ? (
-                <img
-                  src={resolveAssetUrl(pi.photoUrl)}
-                  alt={pi.name}
-                  className="w-full h-full object-cover object-top"
-                />
-              ) : (
-                <div className="w-full h-full flex items-center justify-center text-white text-5xl font-display font-extrabold">
-                  {getInitials(pi.name)}
-                </div>
-              )}
-            </div>
-
+        <section className="w-full px-5 sm:px-10 lg:px-16 py-14 bg-[var(--smile-bg)]">
+          <div className="grid grid-cols-1 md:grid-cols-[170px_1fr] gap-8 items-start max-w-5xl">
+            {pi.photoUrl && (
+              <img
+                src={resolveAssetUrl(pi.photoUrl)}
+                alt={pi.name}
+                className="w-40 aspect-[4/5] rounded-lg object-cover object-top border border-[var(--smile-line)]"
+              />
+            )}
             <div>
-              <span className="text-xs font-bold uppercase tracking-wider text-[var(--smile-green-text)]">
+              <p className="text-xs font-bold uppercase tracking-wider text-[var(--smile-green-text)]">
                 Principal Investigator
-              </span>
+              </p>
               <h2 className="text-2xl sm:text-3xl font-extrabold mt-1">{pi.name}</h2>
-              <p className="text-sm sm:text-base font-semibold text-[var(--smile-soft)] mt-1 mb-4">
+              <p className="text-sm text-[var(--smile-soft)] font-medium mt-1 mb-3">
                 {pi.designation} · {pi.affiliation}
               </p>
-              <p className="text-sm sm:text-base text-[var(--smile-soft)] leading-relaxed mb-5">
+              <p className="text-sm sm:text-base text-[var(--smile-soft)] leading-relaxed mb-4">
                 {pi.biography || pi.shortBio}
               </p>
-              <div className="flex flex-wrap gap-3">
+              <div className="flex flex-wrap items-center gap-5 text-sm font-semibold">
                 <a
                   href={pi.links?.universityProfile || 'https://daiict.ac.in/faculty/ankit-vijayvargiya'}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 min-h-[42px] px-4 rounded-lg bg-[var(--smile-green)] text-white font-semibold text-sm hover:opacity-95"
+                  className="text-[var(--smile-green-text)] hover:underline"
                 >
-                  Official DAU Faculty Profile <ExternalLink className="w-4 h-4" />
+                  Official DAU Faculty Profile ↗
                 </a>
                 {pi.links?.googleScholar && (
                   <a
                     href={pi.links.googleScholar}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 min-h-[42px] px-4 rounded-lg border border-[var(--smile-line)] font-semibold text-sm hover:border-[var(--smile-green)]"
+                    className="text-[var(--smile-ink)] hover:underline"
                   >
-                    Google Scholar <ExternalLink className="w-3.5 h-3.5" />
+                    Google Scholar ↗
                   </a>
                 )}
                 {pi.email && (
-                  <a
-                    href={`mailto:${pi.email}`}
-                    className="inline-flex items-center gap-2 min-h-[42px] px-4 rounded-lg border border-[var(--smile-line)] font-semibold text-sm hover:border-[var(--smile-green)]"
-                  >
-                    <Mail className="w-4 h-4" /> Email
+                  <a href={`mailto:${pi.email}`} className="text-[var(--smile-soft)] hover:underline">
+                    {pi.email}
                   </a>
                 )}
               </div>
-            </div>
-
-            <div className="rounded-2xl border border-[var(--smile-line)] bg-[var(--smile-surface)] p-5 space-y-3 text-sm">
-              <h3 className="font-bold text-base">Academic Highlights</h3>
-              <ul className="space-y-2 text-[var(--smile-soft)] list-disc pl-4">
-                {(pi.achievements || []).slice(0, 4).map((a, i) => (
-                  <li key={i}>{a}</li>
-                ))}
-              </ul>
-              {pi.office && (
-                <p className="text-xs text-[var(--smile-soft)] pt-2 border-t border-[var(--smile-line)]">
-                  <strong>Office:</strong> {pi.office}
-                </p>
-              )}
             </div>
           </div>
         </section>
       )}
 
-      {/* 5. COMPACT NEWS, ACHIEVEMENTS & PUBLICATIONS SNAPSHOT */}
-      <section className="w-full px-4 sm:px-8 lg:px-14 py-14 bg-[var(--smile-surface)] border-y border-[var(--smile-line)]">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-10">
+      {/* 5. RECENT NEWS & PUBLICATIONS — TWO CLEAN HAIRLINE LISTS */}
+      <section className="w-full px-5 sm:px-10 lg:px-16 py-14 bg-[var(--smile-surface)] border-y border-[var(--smile-line)]">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
           <div>
-            <div className="flex items-center justify-between mb-4">
-              <h2 className="text-2xl font-extrabold">Latest Announcements &amp; Milestones</h2>
+            <div className="flex items-baseline justify-between mb-4">
+              <h2 className="text-2xl font-extrabold">News &amp; Announcements</h2>
               <Link
                 to="/news"
                 className="text-sm font-semibold text-[var(--smile-green-text)] hover:underline"
               >
-                All News →
+                Newsroom →
               </Link>
             </div>
-            <ul className="divide-y divide-[var(--smile-line)] border-y border-[var(--smile-line)]">
-              {[...announcements, ...achievements].slice(0, 5).map((item) => (
-                <li key={item._id} className="py-3.5 grid grid-cols-[84px_1fr] gap-3">
-                  <span className="font-display font-bold text-xs uppercase text-[var(--smile-green-text)] pt-0.5">
+            <ul className="divide-y divide-[var(--smile-line)] border-t border-[var(--smile-line)]">
+              {highlights.map((item) => (
+                <li key={item._id} className="py-3.5 grid grid-cols-[80px_1fr] gap-3">
+                  <span className="font-display font-bold text-xs text-[var(--smile-green-text)] pt-0.5">
                     {item.dateLabel}
                   </span>
                   <div>
@@ -518,73 +396,64 @@ export function HomePage() {
           </div>
 
           <div>
-            <div className="flex items-center justify-between mb-4">
-              <h2 className="text-2xl font-extrabold">Selected Recent Publications</h2>
+            <div className="flex items-baseline justify-between mb-4">
+              <h2 className="text-2xl font-extrabold">Recent Publications</h2>
               <Link
                 to="/publications"
                 className="text-sm font-semibold text-[var(--smile-green-text)] hover:underline"
               >
-                All Publications →
+                All publications →
               </Link>
             </div>
-            <ul className="divide-y divide-[var(--smile-line)] border-y border-[var(--smile-line)]">
-              {featuredPublications.slice(0, 5).map((pub) => (
-                <li key={pub._id} className="py-3.5">
-                  <div className="flex items-center justify-between gap-2 text-xs text-[var(--smile-green-text)] font-bold">
-                    <span>
+            <ul className="divide-y divide-[var(--smile-line)] border-t border-[var(--smile-line)]">
+              {featuredPublications.slice(0, 5).map((pub) => {
+                const url = pub.doi ? `https://doi.org/${pub.doi}` : pub.externalUrl;
+                return (
+                  <li key={pub._id} className="py-3.5">
+                    <div className="text-xs font-semibold text-[var(--smile-green-text)]">
                       {pub.category} · {pub.year}
-                    </span>
-                    {pub.doi && (
+                    </div>
+                    {url ? (
                       <a
-                        href={`https://doi.org/${pub.doi}`}
+                        href={url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 hover:underline"
+                        className="font-semibold text-sm hover:text-[var(--smile-green-text)] block mt-0.5"
                       >
-                        DOI <ExternalLink className="w-3 h-3" />
+                        {pub.title} ↗
                       </a>
+                    ) : (
+                      <div className="font-semibold text-sm mt-0.5">{pub.title}</div>
                     )}
-                  </div>
-                  <div className="font-semibold text-sm mt-0.5">{pub.title}</div>
-                  <div className="text-xs text-[var(--smile-soft)] mt-0.5">
-                    {(pub.authors || []).join(', ')} — <em>{pub.venue}</em>
-                  </div>
-                </li>
-              ))}
+                    <div className="text-xs text-[var(--smile-soft)] mt-0.5">
+                      {(pub.authors || []).join(', ')} — <em>{pub.venue}</em>
+                    </div>
+                  </li>
+                );
+              })}
             </ul>
           </div>
         </div>
       </section>
 
-      {/* 6. OPENINGS CALL-TO-ACTION */}
-      <section className="w-full px-4 sm:px-8 lg:px-14 py-14 bg-[var(--smile-navy)] text-white">
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-8">
+      {/* 6. OPENINGS BAND */}
+      <section className="w-full px-5 sm:px-10 lg:px-16 py-12 bg-[var(--smile-navy)] text-white">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div className="max-w-3xl">
-            <span className="inline-block text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-white/10 text-[#9be06a]">
-              {opening?.badge || 'Openings'}
-            </span>
-            <h2 className="text-3xl sm:text-4xl font-extrabold mt-2">
-              {opening?.title || 'Join SMILE Lab at Dhirubhai Ambani University'}
+            <h2 className="text-2xl sm:text-3xl font-extrabold">
+              {opening?.title || 'Openings at SMILE Lab'}
             </h2>
-            <p className="text-[#d4ddf5] mt-2 text-sm sm:text-base leading-relaxed">
+            <p className="text-[#d4ddf5] mt-2 text-sm sm:text-base">
               {opening?.description ||
-                'We invite motivated PhD, M.Tech, B.Tech thesis students, and research interns interested in biomedical signal processing, BCI, HAR, and medical imaging.'}
+                'Applications open for PhD scholars, M.Tech thesis students, B.Tech semester projects, and research interns.'}
             </p>
           </div>
-          <div className="flex flex-wrap gap-3 shrink-0">
-            <Link
-              to="/openings"
-              className="inline-flex items-center gap-2 min-h-[46px] px-6 rounded-lg bg-[var(--smile-green)] text-white font-semibold text-sm hover:opacity-95"
-            >
-              View Openings &amp; Apply Online <ArrowRight className="w-4 h-4" />
-            </Link>
-            <Link
-              to="/contact"
-              className="inline-flex items-center gap-2 min-h-[46px] px-5 rounded-lg border border-[#4a64a8] text-white font-semibold text-sm hover:bg-[#18306a]"
-            >
-              Contact Lab
-            </Link>
-          </div>
+          <Link
+            to="/openings"
+            className="inline-flex items-center gap-2 min-h-[44px] px-5 rounded-md bg-[var(--smile-green)] text-white font-semibold text-sm hover:opacity-95 shrink-0"
+          >
+            View Openings &amp; Apply <ArrowRight className="w-4 h-4" />
+          </Link>
         </div>
       </section>
     </>

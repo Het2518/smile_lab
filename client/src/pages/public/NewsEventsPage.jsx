@@ -1,166 +1,199 @@
-import { useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
-import { Award, Bell, ExternalLink, Newspaper } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
 import { PageMeta } from '../../components/PageMeta.jsx';
 import { EmptyState, PageSkeleton } from '../../components/Skeleton.jsx';
 import { resolveAssetUrl } from '../../services/api.js';
 import { publicApi } from '../../services/endpoints.js';
 
-export function NewsEventsPage() {
-  const [expandedSlug, setExpandedSlug] = useState(null);
+function TickerColumn({ title, eyebrow, items, accentColor, emptyText }) {
+  const shouldScroll = items.length >= 2;
+  const renderedItems = shouldScroll ? [...items, ...items] : items;
 
-  const newsQuery = useQuery({
-    queryKey: ['news-all'],
-    queryFn: () => publicApi.getNews({ limit: 50 }),
-  });
+  return (
+    <section className={`border-t-2 ${accentColor} bg-white px-5 py-6 flex flex-col`}>
+      <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#5bb02a]">
+        {eyebrow}
+      </p>
+      <h2 className="mt-1 font-['Red_Hat_Display'] text-xl font-bold text-[#0b2a5e]">
+        {title}
+      </h2>
 
-  if (newsQuery.isLoading) return <PageSkeleton />;
-  const allItems = newsQuery.data?.data || [];
-
-  const announcements = allItems.filter((n) => n.type === 'announcement');
-  const latestNews = allItems.filter((n) => ['news', 'research_update'].includes(n.type));
-  const achievements = allItems.filter((n) => ['achievement', 'award'].includes(n.type));
-
-  const renderUpwardTicker = (items, emptyText, accentLabel) => {
-    if (items.length === 0) {
-      return <p className="text-sm text-[var(--smile-soft)] p-4">{emptyText}</p>;
-    }
-    const loopItems = items.length >= 2 ? [0, 1] : [0];
-    return (
-      <div className="smile-vertical-scroll h-[440px] lg:h-[540px] pr-1">
-        <div className={items.length >= 2 ? 'smile-vertical-track' : 'flex flex-col'}>
-          {loopItems.map((dup) => (
-            <div key={dup} aria-hidden={dup === 1} className="space-y-3 pb-3">
-              {items.map((item, idx) => {
-                const isLatest = idx === 0;
+      <div className="mt-5 border-t border-[#e4e9f2] pt-4">
+        {items.length === 0 ? (
+          <p className="text-sm text-[#64748f] py-6">{emptyText}</p>
+        ) : (
+          <div className="smile-vertical-scroll h-[540px]">
+            <div className={shouldScroll ? 'smile-vertical-track divide-y divide-[#eaedf4]' : 'divide-y divide-[#eaedf4]'}>
+              {renderedItems.map((item, idx) => {
+                const isLatest = idx % items.length === 0;
                 return (
-                  <article
-                    key={`${dup}-${item._id}`}
-                    className={`rounded-xl border p-4 transition ${
-                      isLatest
-                        ? 'border-[var(--smile-green)] bg-[#5bb02a]/8'
-                        : 'border-[var(--smile-line)] bg-[var(--smile-bg)]'
-                    }`}
-                  >
-                    <div className="flex items-center justify-between gap-2 mb-1.5">
-                      <span className="font-display font-bold text-xs text-[var(--smile-green-text)]">
-                        {item.dateLabel}
+                  <article key={`${item._id}-${idx}`} className="py-4 pr-2">
+                    <div className="flex items-center justify-between gap-2 text-[11px] font-bold uppercase tracking-[0.14em]">
+                      <span className="text-[#5d6c87]">
+                        {item.dateLabel || new Date(item.publishedAt || Date.now()).getFullYear()}
                       </span>
                       {isLatest && (
-                        <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-[var(--smile-green)] text-white">
-                          {accentLabel}
-                        </span>
+                        <span className="text-[#5bb02a]">Latest</span>
                       )}
                     </div>
-                    <h3 className="font-bold text-sm leading-snug">{item.title}</h3>
-                    <p className="text-xs text-[var(--smile-soft)] mt-1.5 leading-relaxed">
-                      {item.summary}
-                    </p>
+                    <h3 className="mt-1.5 font-['Red_Hat_Display'] text-sm font-bold text-[#0b2a5e] leading-snug">
+                      {item.title}
+                    </h3>
+                    {item.summary && (
+                      <p className="mt-1.5 text-xs text-[#4e5d78] leading-relaxed">
+                        {item.summary}
+                      </p>
+                    )}
                     {item.externalUrl && (
                       <a
                         href={item.externalUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--smile-green-text)] mt-2 hover:underline"
+                        className="mt-2 inline-block text-xs font-semibold text-[#0b2a5e] hover:text-[#5bb02a] underline underline-offset-2"
                       >
-                        View details <ExternalLink className="w-3 h-3" />
+                        Read notice ↗
                       </a>
                     )}
                   </article>
                 );
               })}
             </div>
-          ))}
-        </div>
+          </div>
+        )}
       </div>
-    );
-  };
+    </section>
+  );
+}
+
+export function NewsEventsPage() {
+  const [items, setItems] = useState([]);
+  const [expandedId, setExpandedId] = useState(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    let active = true;
+    publicApi
+      .getNews({ limit: 50 })
+      .then((res) => active && setItems(Array.isArray(res?.data) ? res.data : []))
+      .finally(() => active && setLoading(false));
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const { announcements, latestNews, achievements } = useMemo(() => {
+    const ann = [];
+    const news = [];
+    const ach = [];
+
+    items.forEach((item) => {
+      if (item.type === 'announcement') {
+        ann.push(item);
+      } else if (item.type === 'achievement' || item.type === 'award') {
+        ach.push(item);
+      } else {
+        news.push(item);
+      }
+    });
+
+    return {
+      announcements: ann,
+      latestNews: news,
+      achievements: ach,
+    };
+  }, [items]);
 
   return (
     <>
       <PageMeta
         title="News"
-        description="Announcements, latest laboratory news, awards, and achievements from SMILE Lab, DAU Gandhinagar."
+        description="Announcements, latest laboratory news, paper acceptances, and achievements from SMILE Lab."
       />
-      <section className="w-full bg-[var(--smile-navy)] text-white py-12 px-4 sm:px-8 lg:px-14">
-        <h1 className="text-3xl sm:text-5xl font-extrabold">Newsroom</h1>
-        <p className="text-[#d4ddf5] text-base sm:text-lg max-w-3xl mt-3">
-          Announcements, latest laboratory updates, awards, paper acceptances, and research milestones at SMILE Lab.
-        </p>
+
+      <section className="border-b border-[#dde3ee] bg-white">
+        <div className="w-full max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 py-12 lg:py-16">
+          <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#5bb02a]">
+            Laboratory Bulletin
+          </p>
+          <h1 className="mt-2 font-['Red_Hat_Display'] text-3xl sm:text-4xl lg:text-5xl font-bold text-[#0b2a5e] tracking-tight">
+            News, Announcements &amp; Achievements
+          </h1>
+          <p className="mt-3 text-base text-[#4e5d78] max-w-3xl leading-relaxed">
+            Recent calls, peer-reviewed publications, conference presentations, and milestones across the SMILE Laboratory.
+          </p>
+        </div>
       </section>
 
-      {/* Raman Lab Three-Column Layout */}
-      <section className="w-full px-4 sm:px-8 lg:px-14 py-12">
-        {allItems.length === 0 ? (
-          <EmptyState title="No news items published yet" />
-        ) : (
-          <div className="grid grid-cols-1 lg:grid-cols-[1fr_1.65fr_1fr] gap-6 items-start">
-            {/* Left Column – Announcements */}
-            <div className="rounded-2xl border border-[var(--smile-line)] bg-[var(--smile-surface)] p-5">
-              <div className="flex items-center justify-between gap-2 pb-3 mb-4 border-b border-[var(--smile-line)]">
-                <h2 className="font-display font-extrabold text-lg flex items-center gap-2">
-                  <Bell className="w-5 h-5 text-[var(--smile-green)]" />
-                  Announcements
-                </h2>
-                <span className="text-xs text-[var(--smile-soft)]">{announcements.length}</span>
+      <section className="bg-[#f8fafe] py-10 lg:py-14">
+        <div className="w-full max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12">
+          {loading ? (
+            <PageSkeleton cards={3} />
+          ) : items.length === 0 ? (
+            <EmptyState
+              title="No bulletins posted yet"
+              description="Announcements, latest news, and achievements will appear here once published."
+            />
+          ) : (
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+              <div className="lg:col-span-3">
+                <TickerColumn
+                  eyebrow="Notices"
+                  title="Announcements"
+                  items={announcements}
+                  accentColor="border-[#0b2a5e]"
+                  emptyText="No active announcements at present."
+                />
               </div>
-              {renderUpwardTicker(announcements, 'No announcements right now.', 'Latest')}
-            </div>
 
-            {/* Center Column – Latest News (Widest Primary Column) */}
-            <div className="rounded-2xl border border-[var(--smile-line)] bg-[var(--smile-surface)] p-5 sm:p-6">
-              <div className="flex items-center justify-between gap-2 pb-3 mb-5 border-b border-[var(--smile-line)]">
-                <h2 className="font-display font-extrabold text-xl flex items-center gap-2">
-                  <Newspaper className="w-5 h-5 text-[var(--smile-green)]" />
+              <section className="lg:col-span-6 border-t-2 border-[#5bb02a] bg-white px-6 sm:px-8 py-6">
+                <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#5bb02a]">
+                  Dispatches
+                </p>
+                <h2 className="mt-1 font-['Red_Hat_Display'] text-2xl font-bold text-[#0b2a5e]">
                   Latest News
                 </h2>
-                <span className="text-xs text-[var(--smile-soft)]">{latestNews.length} updates</span>
-              </div>
 
-              <div className="max-h-[580px] overflow-y-auto space-y-5 pr-1">
-                {latestNews.length === 0 ? (
-                  <p className="text-sm text-[var(--smile-soft)]">No news stories published yet.</p>
-                ) : (
-                  latestNews.map((item) => {
-                    const isExpanded = expandedSlug === item.slug;
-                    return (
-                      <article
-                        key={item._id}
-                        className="rounded-xl border border-[var(--smile-line)] bg-[var(--smile-bg)] overflow-hidden"
-                      >
-                        {item.coverImageUrl && (
-                          <div className="h-48 sm:h-56 overflow-hidden bg-slate-900">
+                <div className="mt-5 border-t border-[#e4e9f2] max-h-[560px] overflow-y-auto pr-2 divide-y divide-[#eaedf4]">
+                  {latestNews.length === 0 ? (
+                    <p className="text-sm text-[#64748f] py-8">No news updates available yet.</p>
+                  ) : (
+                    latestNews.map((item) => {
+                      const coverSrc = resolveAssetUrl(item.coverImageUrl);
+                      const isExpanded = expandedId === item._id;
+                      return (
+                        <article key={item._id} className="py-6">
+                          {coverSrc && (
                             <img
-                              src={resolveAssetUrl(item.coverImageUrl)}
+                              src={coverSrc}
                               alt={item.title}
                               loading="lazy"
-                              className="w-full h-full object-cover object-[center_30%]"
+                              className="w-full aspect-[16/9] object-cover bg-[#edf1f7] mb-4"
                             />
-                          </div>
-                        )}
-                        <div className="p-5">
-                          <span className="text-xs font-bold uppercase text-[var(--smile-green-text)]">
-                            {item.dateLabel}
-                          </span>
-                          <h3 className="font-display font-bold text-lg mt-1 leading-snug">
+                          )}
+                          <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#5bb02a]">
+                            {item.dateLabel || new Date(item.publishedAt || Date.now()).toLocaleDateString()}
+                          </p>
+                          <h3 className="mt-1.5 font-['Red_Hat_Display'] text-xl font-bold text-[#0b2a5e] leading-snug">
                             {item.title}
                           </h3>
-                          <p className="text-sm text-[var(--smile-soft)] mt-2 leading-relaxed">
-                            {item.summary}
-                          </p>
+                          {item.summary && (
+                            <p className="mt-2 text-sm text-[#42526e] leading-relaxed">
+                              {item.summary}
+                            </p>
+                          )}
                           {isExpanded && item.content && item.content !== item.summary && (
-                            <p className="text-sm text-[var(--smile-soft)] mt-2 pt-2 border-t border-[var(--smile-line)] leading-relaxed">
+                            <p className="mt-2 text-sm text-[#566681] leading-relaxed">
                               {item.content}
                             </p>
                           )}
-                          <div className="flex flex-wrap items-center gap-4 mt-3 text-xs font-semibold">
+
+                          <div className="mt-3 flex flex-wrap items-center gap-4 text-xs font-semibold">
                             {item.content && item.content !== item.summary && (
                               <button
                                 type="button"
-                                onClick={() => setExpandedSlug(isExpanded ? null : item.slug)}
-                                className="text-[var(--smile-green-text)] hover:underline cursor-pointer"
+                                onClick={() => setExpandedId(isExpanded ? null : item._id)}
+                                className="text-[#0b2a5e] hover:text-[#5bb02a] underline underline-offset-2"
                               >
-                                {isExpanded ? 'Show less' : 'Read more →'}
+                                {isExpanded ? 'Show less' : 'Read more'}
                               </button>
                             )}
                             {item.externalUrl && (
@@ -168,33 +201,31 @@ export function NewsEventsPage() {
                                 href={item.externalUrl}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="inline-flex items-center gap-1 text-[var(--smile-blue)] hover:underline"
+                                className="text-[#0b2a5e] hover:text-[#5bb02a] underline underline-offset-2"
                               >
-                                Source / DOI <ExternalLink className="w-3 h-3" />
+                                External details ↗
                               </a>
                             )}
                           </div>
-                        </div>
-                      </article>
-                    );
-                  })
-                )}
-              </div>
-            </div>
+                        </article>
+                      );
+                    })
+                  )}
+                </div>
+              </section>
 
-            {/* Right Column – Achievements */}
-            <div className="rounded-2xl border border-[var(--smile-line)] bg-[var(--smile-surface)] p-5">
-              <div className="flex items-center justify-between gap-2 pb-3 mb-4 border-b border-[var(--smile-line)]">
-                <h2 className="font-display font-extrabold text-lg flex items-center gap-2">
-                  <Award className="w-5 h-5 text-[var(--smile-green)]" />
-                  Achievements
-                </h2>
-                <span className="text-xs text-[var(--smile-soft)]">{achievements.length}</span>
+              <div className="lg:col-span-3">
+                <TickerColumn
+                  eyebrow="Milestones"
+                  title="Achievements"
+                  items={achievements}
+                  accentColor="border-[#0b2a5e]"
+                  emptyText="No recorded achievements yet."
+                />
               </div>
-              {renderUpwardTicker(achievements, 'No achievements posted yet.', 'Milestone')}
             </div>
-          </div>
-        )}
+          )}
+        </div>
       </section>
     </>
   );

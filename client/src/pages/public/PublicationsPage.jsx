@@ -1,244 +1,304 @@
 import { useEffect, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
-import { useQuery } from '@tanstack/react-query';
-import { ChevronLeft, ChevronRight, ExternalLink, FileText, Search } from 'lucide-react';
 import { PageMeta } from '../../components/PageMeta.jsx';
 import { EmptyState, PageSkeleton } from '../../components/Skeleton.jsx';
 import { resolveAssetUrl } from '../../services/api.js';
 import { publicApi } from '../../services/endpoints.js';
 
+const PAGE_LIMIT = 10;
+
 const CATEGORIES = [
-  { id: 'all', label: 'All' },
-  { id: 'Journal', label: 'Journals' },
-  { id: 'Conference', label: 'Conferences' },
+  { id: 'all', label: 'All Publications' },
+  { id: 'Journal', label: 'Journal Articles' },
+  { id: 'Conference', label: 'Conference Papers' },
   { id: 'Chapter', label: 'Book Chapters' },
   { id: 'Patent', label: 'Patents' },
 ];
 
+function formatAuthorsWithHighlight(authors) {
+  if (!Array.isArray(authors) || authors.length === 0) return null;
+  return authors.map((author, idx) => {
+    const isPi = /vijayvargiya/i.test(author);
+    return (
+      <span key={`${author}-${idx}`}>
+        {idx > 0 && ', '}
+        {isPi ? <strong className="font-semibold text-[#0b2a5e]">{author}</strong> : author}
+      </span>
+    );
+  });
+}
+
 export function PublicationsPage() {
-  const [searchParams, setSearchParams] = useSearchParams();
-  const [category, setCategory] = useState(searchParams.get('category') || 'all');
-  const [searchInput, setSearchInput] = useState(searchParams.get('q') || '');
-  const [debouncedQuery, setDebouncedQuery] = useState(searchParams.get('q') || '');
+  const [items, setItems] = useState([]);
+  const [meta, setMeta] = useState({ page: 1, limit: PAGE_LIMIT, total: 0, totalPages: 1 });
+  const [counts, setCounts] = useState({});
+  const [category, setCategory] = useState('all');
+  const [query, setQuery] = useState('');
+  const [searchInput, setSearchInput] = useState('');
+  const [sort, setSort] = useState('recent');
   const [page, setPage] = useState(1);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const timer = setTimeout(() => {
-      setDebouncedQuery(searchInput.trim());
-      setPage(1);
-    }, 260);
-    return () => clearTimeout(timer);
-  }, [searchInput]);
-
-  // Strict 10 publications per page requirement
-  const { data, isLoading } = useQuery({
-    queryKey: ['publications', category, debouncedQuery, page],
-    queryFn: () =>
-      publicApi.getPublications({
-        category,
-        q: debouncedQuery || undefined,
-        sort: 'year_desc',
+    let active = true;
+    setLoading(true);
+    publicApi
+      .getPublications({
+        category: category === 'all' ? undefined : category,
+        q: query || undefined,
+        sort,
         page,
-        limit: 10,
-      }),
-    placeholderData: (prev) => prev,
-  });
+        limit: PAGE_LIMIT,
+      })
+      .then((res) => {
+        if (!active) return;
+        setItems(Array.isArray(res?.data) ? res.data : []);
+        setMeta(res?.meta || { page, limit: PAGE_LIMIT, total: 0, totalPages: 1 });
+        if (res?.extra?.counts) {
+          setCounts(res.extra.counts);
+        }
+      })
+      .finally(() => active && setLoading(false));
+    return () => {
+      active = false;
+    };
+  }, [category, query, sort, page]);
 
-  const handleCategoryChange = (nextCat) => {
-    setCategory(nextCat);
+  const handleSearchSubmit = (e) => {
+    e.preventDefault();
     setPage(1);
-    const next = new URLSearchParams(searchParams);
-    if (nextCat === 'all') next.delete('category');
-    else next.set('category', nextCat);
-    setSearchParams(next, { replace: true });
+    setQuery(searchInput.trim());
   };
 
-  const publications = data?.data || [];
-  const meta = data?.meta || { page: 1, total: 0, totalPages: 1 };
-  const pageNumbers = Array.from({ length: meta.totalPages }, (_, i) => i + 1);
+  const handleCategoryChange = (nextCategory) => {
+    setCategory(nextCategory);
+    setPage(1);
+  };
+
+  const totalPages = Math.max(1, meta.totalPages || 1);
+  const startEntry = meta.total === 0 ? 0 : (meta.page - 1) * meta.limit + 1;
+  const endEntry = Math.min(meta.total, meta.page * meta.limit);
 
   return (
     <>
       <PageMeta
         title="Publications"
-        description="Verified peer-reviewed journal papers, conference proceedings, book chapters, and patents from SMILE Lab."
+        description="Peer-reviewed journal articles, conference papers, and patents authored by SMILE Lab researchers at DAU (DA-IICT)."
       />
-      <section className="w-full bg-[var(--smile-navy)] text-white py-12 px-4 sm:px-8 lg:px-14">
-        <h1 className="text-3xl sm:text-5xl font-extrabold">Publications</h1>
-        <p className="text-[#d4ddf5] text-base sm:text-lg max-w-3xl mt-3">
-          Peer-reviewed publications, conference proceedings, book chapters, and patents from SMILE Lab (10 entries per page).
-        </p>
-      </section>
 
-      <section className="w-full px-4 sm:px-8 lg:px-14 py-10">
-        {/* Compact Filter + Search Row */}
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-6">
-          <div className="flex flex-wrap gap-2" role="tablist" aria-label="Publication categories">
-            {CATEGORIES.map((cat) => (
-              <button
-                key={cat.id}
-                type="button"
-                onClick={() => handleCategoryChange(cat.id)}
-                aria-pressed={category === cat.id}
-                className={`min-h-[40px] px-4 rounded-lg text-sm font-semibold border transition cursor-pointer ${
-                  category === cat.id
-                    ? 'bg-[var(--smile-navy)] text-white border-[var(--smile-navy)]'
-                    : 'bg-[var(--smile-bg)] border-[var(--smile-line)] hover:border-[var(--smile-green)]'
-                }`}
+      <section className="border-b border-[#dde3ee] bg-white">
+        <div className="w-full max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 py-12 lg:py-16">
+          <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#5bb02a]">
+            Scholarly Output
+          </p>
+          <h1 className="mt-2 font-['Red_Hat_Display'] text-3xl sm:text-4xl lg:text-5xl font-bold text-[#0b2a5e] tracking-tight">
+            Publications &amp; Patents
+          </h1>
+          <p className="mt-3 text-base text-[#4e5d78] max-w-3xl leading-relaxed">
+            Peer-reviewed articles in IEEE journals, Scientific Reports, PLoS One, Biomedical Signal Processing and Control, and allied venues.
+          </p>
+
+          <div className="mt-8 flex flex-col xl:flex-row xl:items-center justify-between gap-4 border-b border-[#dde3ee] pb-3">
+            <nav aria-label="Publication categories" className="flex flex-wrap items-center gap-x-5 gap-y-2">
+              {CATEGORIES.map((cat) => {
+                const countValue = cat.id === 'all' ? meta.total : counts?.[cat.id];
+                return (
+                  <button
+                    key={cat.id}
+                    type="button"
+                    onClick={() => handleCategoryChange(cat.id)}
+                    className={`whitespace-nowrap pb-2 text-sm font-semibold border-b-2 transition ${
+                      category === cat.id
+                        ? 'border-[#0b2a5e] text-[#0b2a5e]'
+                        : 'border-transparent text-[#5d6c87] hover:text-[#0b2a5e]'
+                    }`}
+                  >
+                    {cat.label}
+                    {typeof countValue === 'number' && cat.id !== 'all' ? ` (${countValue})` : ''}
+                  </button>
+                );
+              })}
+            </nav>
+
+            <form onSubmit={handleSearchSubmit} className="flex flex-wrap sm:flex-nowrap items-center gap-2 shrink-0">
+              <input
+                type="search"
+                value={searchInput}
+                onChange={(e) => setSearchInput(e.target.value)}
+                placeholder="Search title, author, venue..."
+                aria-label="Search publications"
+                className="w-56 sm:w-64 border border-[#cfd8e7] bg-white px-3 py-1.5 text-sm text-[#1a2436] focus:border-[#0b2a5e] focus:outline-none"
+              />
+              <select
+                value={sort}
+                onChange={(e) => {
+                  setSort(e.target.value);
+                  setPage(1);
+                }}
+                aria-label="Sort publications"
+                className="border border-[#cfd8e7] bg-white px-3 py-1.5 text-sm text-[#1a2436] focus:border-[#0b2a5e] focus:outline-none"
               >
-                {cat.label}
+                <option value="recent">Newest first</option>
+                <option value="oldest">Oldest first</option>
+              </select>
+              <button
+                type="submit"
+                className="whitespace-nowrap bg-[#0b2a5e] text-white px-4 py-1.5 text-sm font-semibold hover:bg-[#133b7c] transition"
+              >
+                Filter
               </button>
-            ))}
-          </div>
-
-          <div className="relative w-full lg:w-80">
-            <Search className="w-4 h-4 text-[var(--smile-soft)] absolute left-3 top-1/2 -translate-y-1/2" />
-            <input
-              type="search"
-              value={searchInput}
-              onChange={(e) => setSearchInput(e.target.value)}
-              placeholder="Search title, author, or venue..."
-              aria-label="Search publications"
-              className="w-full min-h-[40px] pl-9 pr-3 rounded-lg border border-[var(--smile-line)] bg-[var(--smile-bg)] text-sm focus:outline-none focus:ring-2 focus:ring-[var(--smile-green)]"
-            />
+              {query && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSearchInput('');
+                    setQuery('');
+                    setPage(1);
+                  }}
+                  className="text-xs font-semibold text-[#5d6c87] hover:text-[#0b2a5e] underline"
+                >
+                  Clear
+                </button>
+              )}
+            </form>
           </div>
         </div>
+      </section>
 
-        <p className="text-xs text-[var(--smile-soft)] mb-4">
-          Showing page {meta.page} of {meta.totalPages} ({meta.total} total publications)
-        </p>
+      <section className="bg-white py-8 lg:py-12">
+        <div className="w-full max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12">
+          {loading ? (
+            <PageSkeleton cards={5} />
+          ) : items.length === 0 ? (
+            <EmptyState
+              title="No matching publications"
+              description="Try clearing the search query or switching publication category."
+            />
+          ) : (
+            <>
+              <div className="divide-y divide-[#e4e9f2] border-t border-b border-[#e4e9f2]">
+                {items.map((pub) => {
+                  const doiUrl = pub.doi
+                    ? pub.doi.startsWith('http')
+                      ? pub.doi
+                      : `https://doi.org/${pub.doi}`
+                    : '';
+                  const officialUrl = pub.externalUrl || doiUrl;
+                  const pdfHref = resolveAssetUrl(pub.pdfUrl);
 
-        {isLoading ? (
-          <PageSkeleton />
-        ) : publications.length === 0 ? (
-          <EmptyState
-            title="No publications match your search"
-            description="Try clearing the search query or selecting All."
-          />
-        ) : (
-          <div className="divide-y divide-[var(--smile-line)] border-y border-[var(--smile-line)]">
-            {publications.map((pub, idx) => {
-              const targetUrl = pub.doi
-                ? pub.doi.startsWith('http')
-                  ? pub.doi
-                  : `https://doi.org/${pub.doi}`
-                : pub.externalUrl || (pub.pdfUrl ? resolveAssetUrl(pub.pdfUrl) : null);
+                  return (
+                    <article
+                      key={pub._id}
+                      className="py-5 grid grid-cols-1 md:grid-cols-12 gap-3 md:gap-6 items-baseline"
+                    >
+                      <div className="md:col-span-2 flex items-center gap-2 text-xs font-bold uppercase tracking-[0.14em] text-[#5bb02a]">
+                        <span>{pub.category || 'Journal'}</span>
+                        {pub.year && <span className="text-[#5d6c87]">· {pub.year}</span>}
+                      </div>
 
-              const rankNumber = (meta.page - 1) * 10 + idx + 1;
+                      <div className="md:col-span-10">
+                        <h2 className="font-['Red_Hat_Display'] text-[17px] sm:text-lg font-bold text-[#0b2a5e] leading-snug">
+                          {officialUrl ? (
+                            <a
+                              href={officialUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="hover:text-[#5bb02a] transition-colors"
+                            >
+                              {pub.title}
+                            </a>
+                          ) : (
+                            pub.title
+                          )}
+                        </h2>
 
-              return (
-                <article
-                  key={pub._id}
-                  className="py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
-                >
-                  <div className="min-w-0 flex-1">
-                    <div className="flex flex-wrap items-center gap-2 text-xs mb-1">
-                      <span className="font-mono text-[var(--smile-soft)]">#{rankNumber}</span>
-                      <span className="font-bold px-2 py-0.5 rounded bg-[var(--smile-surface)] border border-[var(--smile-line)] text-[var(--smile-navy)]">
-                        {pub.category}
-                      </span>
-                      {pub.year && (
-                        <span className="font-display font-bold text-[var(--smile-green-text)]">
-                          {pub.year}
-                        </span>
-                      )}
-                    </div>
+                        {Array.isArray(pub.authors) && pub.authors.length > 0 && (
+                          <p className="mt-1.5 text-sm text-[#4a5974]">
+                            {formatAuthorsWithHighlight(pub.authors)}
+                          </p>
+                        )}
 
-                    {targetUrl ? (
-                      <a
-                        href={targetUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="font-display font-bold text-base sm:text-lg leading-snug hover:text-[var(--smile-green-text)] transition block"
-                      >
-                        {pub.title}
-                      </a>
-                    ) : (
-                      <h2 className="font-display font-bold text-base sm:text-lg leading-snug">
-                        {pub.title}
-                      </h2>
-                    )}
+                        <div className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
+                          {pub.venue && <span className="italic text-[#35445e]">{pub.venue}</span>}
 
-                    <p className="text-sm text-[var(--smile-soft)] mt-1">
-                      {(pub.authors || []).join(', ')}
-                    </p>
-                    <p className="text-xs sm:text-sm italic text-[var(--smile-soft)]">
-                      {pub.venue}
-                      {pub.doi ? ` · DOI: ${pub.doi}` : ''}
-                    </p>
-                  </div>
+                          {officialUrl && (
+                            <a
+                              href={officialUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="text-xs font-semibold text-[#0b2a5e] hover:text-[#5bb02a] underline underline-offset-2"
+                            >
+                              View Publication ↗
+                            </a>
+                          )}
 
-                  <div className="flex items-center gap-2 shrink-0">
-                    {targetUrl && (
-                      <a
-                        href={targetUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[var(--smile-navy)] hover:bg-[var(--smile-green)] text-white text-xs font-semibold transition"
-                      >
-                        View Publication <ExternalLink className="w-3.5 h-3.5" />
-                      </a>
-                    )}
-                    {pub.pdfUrl && (
-                      <a
-                        href={resolveAssetUrl(pub.pdfUrl)}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 px-3 py-2 rounded-lg border border-[var(--smile-line)] text-xs font-semibold hover:border-[var(--smile-green)]"
-                      >
-                        <FileText className="w-3.5 h-3.5" /> PDF
-                      </a>
-                    )}
-                  </div>
-                </article>
-              );
-            })}
-          </div>
-        )}
+                          {pub.doi && (
+                            <span className="text-xs text-[#64748f]">
+                              DOI: {pub.doi}
+                            </span>
+                          )}
 
-        {/* Numbered Pagination Controls */}
-        {meta.totalPages > 1 && (
-          <nav
-            aria-label="Publications pagination"
-            className="flex flex-wrap items-center justify-between gap-4 mt-8"
-          >
-            <button
-              type="button"
-              disabled={page <= 1}
-              onClick={() => setPage((p) => Math.max(1, p - 1))}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg border border-[var(--smile-line)] text-sm font-semibold disabled:opacity-40 hover:border-[var(--smile-green)] cursor-pointer"
-            >
-              <ChevronLeft className="w-4 h-4" /> Previous
-            </button>
+                          {pdfHref && (
+                            <a
+                              href={pdfHref}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="text-xs font-semibold text-[#5bb02a] hover:text-[#0b2a5e] underline underline-offset-2"
+                            >
+                              PDF ↗
+                            </a>
+                          )}
+                        </div>
+                      </div>
+                    </article>
+                  );
+                })}
+              </div>
 
-            <div className="flex flex-wrap items-center gap-1.5">
-              {pageNumbers.map((num) => (
-                <button
-                  key={num}
-                  type="button"
-                  onClick={() => setPage(num)}
-                  aria-current={num === meta.page ? 'page' : undefined}
-                  className={`min-w-[38px] h-[38px] px-2.5 rounded-lg text-sm font-semibold border transition cursor-pointer ${
-                    num === meta.page
-                      ? 'bg-[var(--smile-navy)] text-white border-[var(--smile-navy)]'
-                      : 'border-[var(--smile-line)] hover:border-[var(--smile-green)]'
-                  }`}
-                >
-                  {num}
-                </button>
-              ))}
-            </div>
+              <div className="mt-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <p className="text-sm text-[#5d6c87]">
+                  Showing <span className="font-semibold text-[#0b2a5e]">{startEntry}–{endEntry}</span> of{' '}
+                  <span className="font-semibold text-[#0b2a5e]">{meta.total}</span> publications
+                </p>
 
-            <button
-              type="button"
-              disabled={page >= meta.totalPages}
-              onClick={() => setPage((p) => Math.min(meta.totalPages, p + 1))}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg border border-[var(--smile-line)] text-sm font-semibold disabled:opacity-40 hover:border-[var(--smile-green)] cursor-pointer"
-            >
-              Next <ChevronRight className="w-4 h-4" />
-            </button>
-          </nav>
-        )}
+                <nav aria-label="Publications pagination" className="flex flex-wrap items-center gap-1.5">
+                  <button
+                    type="button"
+                    disabled={page <= 1}
+                    onClick={() => setPage((p) => Math.max(1, p - 1))}
+                    className="border border-[#cfd8e7] px-3 py-1.5 text-sm font-semibold text-[#0b2a5e] hover:border-[#0b2a5e] disabled:opacity-40 disabled:cursor-not-allowed transition"
+                  >
+                    Previous
+                  </button>
+
+                  {Array.from({ length: totalPages }, (_, idx) => idx + 1).map((pageNum) => (
+                    <button
+                      key={pageNum}
+                      type="button"
+                      onClick={() => setPage(pageNum)}
+                      aria-current={page === pageNum ? 'page' : undefined}
+                      className={`min-w-[36px] border px-2.5 py-1.5 text-sm font-semibold transition ${
+                        page === pageNum
+                          ? 'border-[#0b2a5e] bg-[#0b2a5e] text-white'
+                          : 'border-[#cfd8e7] text-[#35445e] hover:border-[#0b2a5e] hover:text-[#0b2a5e]'
+                      }`}
+                    >
+                      {pageNum}
+                    </button>
+                  ))}
+
+                  <button
+                    type="button"
+                    disabled={page >= totalPages}
+                    onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                    className="border border-[#cfd8e7] px-3 py-1.5 text-sm font-semibold text-[#0b2a5e] hover:border-[#0b2a5e] disabled:opacity-40 disabled:cursor-not-allowed transition"
+                  >
+                    Next
+                  </button>
+                </nav>
+              </div>
+            </>
+          )}
+        </div>
       </section>
     </>
   );
