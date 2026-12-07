@@ -154,7 +154,7 @@ export function OpeningsPage() {
         description="Current research openings for PhD, M.Tech, B.Tech projects, and Research Internships at SMILE Lab, DAU Gandhinagar."
       />
       <section className="border-b border-[var(--smile-line)] bg-[var(--smile-bg)]">
-        <div className="w-full max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 py-12 lg:py-16">
+        <div className="w-full px-4 sm:px-8 lg:px-12 xl:px-16 py-12 lg:py-16">
           <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[var(--smile-green-text)]">
             Join Our Laboratory
           </p>
@@ -168,7 +168,7 @@ export function OpeningsPage() {
         </div>
       </section>
 
-      <section className="w-full max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 py-12 space-y-12">
+      <section className="w-full px-4 sm:px-8 lg:px-12 xl:px-16 py-12 space-y-12">
         {/* Active PhD Call (KDM Lab structured callout) */}
         {opening?.isActive && (
           <article className="border-t-2 border-t-[var(--smile-green)] border border-[var(--smile-line)] bg-[var(--smile-surface)] p-6 sm:p-8">

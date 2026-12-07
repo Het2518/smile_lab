@@ -102,7 +102,7 @@ export function PublicationsPage() {
       />
 
       <section className="border-b border-[var(--smile-line)] bg-[var(--smile-bg)]">
-        <div className="w-full max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 py-12 lg:py-16">
+        <div className="w-full px-4 sm:px-8 lg:px-12 xl:px-16 py-12 lg:py-16">
           <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[var(--smile-green-text)]">
             Scholarly Output
           </p>
@@ -181,7 +181,7 @@ export function PublicationsPage() {
       </section>
 
       <section className="bg-[var(--smile-bg)] py-8 lg:py-12">
-        <div className={`w-full max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 transition-opacity duration-150 ${isFetching ? 'opacity-80' : 'opacity-100'}`}>
+        <div className={`w-full px-4 sm:px-8 lg:px-12 xl:px-16 transition-opacity duration-150 ${isFetching ? 'opacity-80' : 'opacity-100'}`}>
           {items.length === 0 ? (
             <EmptyState
               title="No matching publications"

@@ -91,7 +91,7 @@ export function ActivitiesPage() {
       />
 
       <section className="border-b border-[var(--smile-line)] bg-[var(--smile-bg)]">
-        <div className="w-full max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 py-12 lg:py-16">
+        <div className="w-full px-4 sm:px-8 lg:px-12 xl:px-16 py-12 lg:py-16">
           <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[var(--smile-green-text)]">
             Workshops, Seminars &amp; Gatherings
           </p>
@@ -127,14 +127,14 @@ export function ActivitiesPage() {
       </section>
 
       <section className="bg-[var(--smile-bg)] py-12 lg:py-16">
-        <div className="w-full max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12">
+        <div className="w-full px-4 sm:px-8 lg:px-12 xl:px-16">
           {filteredEvents.length === 0 ? (
             <EmptyState
               title="No activities listed"
               description="Photographs and event summaries will appear here once added."
             />
           ) : (
-            <div ref={gridRef} className="columns-1 md:columns-2 lg:columns-3 gap-7 space-y-7">
+            <div ref={gridRef} className="columns-1 md:columns-2 lg:columns-3 2xl:columns-4 gap-7 space-y-7">
               {filteredEvents.map((ev) => {
                 const imgSrc = resolveAssetUrl(ev.coverImageUrl);
                 const dateText = formatEventDate(ev.startDate, ev.endDate);

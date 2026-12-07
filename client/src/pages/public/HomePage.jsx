@@ -62,7 +62,7 @@ export function HomePage() {
         aria-label="SMILE Lab Showcase"
         className="w-full bg-[#06122e] text-white border-b border-[#182d63]"
       >
-        <div className="w-full max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 py-10 lg:py-12">
+        <div className="w-full px-4 sm:px-8 lg:px-12 xl:px-16 py-10 lg:py-12">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
             <div className="lg:col-span-5 space-y-5">
               <p className="text-[11px] sm:text-xs font-bold tracking-[0.18em] text-[#9be06a] uppercase">
@@ -142,7 +142,7 @@ export function HomePage() {
 
             {/* Clean Orientation-Aware Stage (No Blurred Gutters) */}
             <div className="lg:col-span-7">
-              <div className="relative w-full aspect-[16/10] max-h-[430px] rounded-lg border border-[#1d346e] bg-[#0a1b47] overflow-hidden">
+              <div className="relative w-full aspect-[16/10] min-h-[300px] max-h-[680px] rounded-lg border border-[#1d346e] bg-[#0a1b47] overflow-hidden">
                 {slides.map((slide, idx) => {
                   const isActive = idx === slideIdx;
                   const isPortrait = Boolean(portraitMap[idx]);
@@ -219,7 +219,7 @@ export function HomePage() {
 
       {/* 2. MERGED ABOUT SECTION */}
       <section className="w-full bg-[var(--smile-bg)] py-14">
-        <div className="w-full max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+        <div className="w-full px-4 sm:px-8 lg:px-12 xl:px-16 grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
           <div className="lg:col-span-7 space-y-6">
             <div>
               <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--smile-green-text)]">
@@ -295,7 +295,7 @@ export function HomePage() {
 
       {/* 3. RESEARCH FOCUS */}
       <section className="w-full bg-[var(--smile-surface)] border-y border-[var(--smile-line)] py-14">
-        <div className="w-full max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12">
+        <div className="w-full px-4 sm:px-8 lg:px-12 xl:px-16">
           <div className="flex flex-wrap items-baseline justify-between gap-4 mb-8">
             <h2 className="text-2xl sm:text-3xl font-bold text-[var(--smile-heading)]">
               Research Focus
@@ -329,8 +329,8 @@ export function HomePage() {
       {/* 4. PRINCIPAL INVESTIGATOR */}
       {pi && (
         <section className="w-full bg-[var(--smile-bg)] py-14">
-          <div className="w-full max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12">
-            <div className="grid grid-cols-1 md:grid-cols-[170px_1fr] gap-8 items-start max-w-5xl">
+          <div className="w-full px-4 sm:px-8 lg:px-12 xl:px-16">
+            <div className="grid grid-cols-1 md:grid-cols-[180px_1fr] gap-8 items-start">
               {pi.photoUrl && (
                 <img
                   src={resolveAssetUrl(pi.photoUrl)}
@@ -384,7 +384,7 @@ export function HomePage() {
 
       {/* 5. RECENT NEWS & PUBLICATIONS */}
       <section className="w-full bg-[var(--smile-surface)] border-y border-[var(--smile-line)] py-14">
-        <div className="w-full max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 grid grid-cols-1 lg:grid-cols-2 gap-12">
+        <div className="w-full px-4 sm:px-8 lg:px-12 xl:px-16 grid grid-cols-1 lg:grid-cols-2 gap-12">
           <div>
             <div className="flex items-baseline justify-between mb-4">
               <h2 className="text-2xl font-bold text-[var(--smile-heading)]">
@@ -463,7 +463,7 @@ export function HomePage() {
 
       {/* 6. OPENINGS BAND */}
       <section className="w-full bg-[#0b2a5e] text-white py-12">
-        <div className="w-full max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 flex flex-col md:flex-row md:items-center justify-between gap-6">
+        <div className="w-full px-4 sm:px-8 lg:px-12 xl:px-16 flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div className="max-w-3xl">
             <h2 className="text-2xl sm:text-3xl font-bold">
               {opening?.title || 'Openings at SMILE Lab'}

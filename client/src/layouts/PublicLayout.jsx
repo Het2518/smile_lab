@@ -39,7 +39,7 @@ export function PublicLayout() {
     <div className="min-h-screen flex flex-col bg-[var(--smile-bg)] text-[var(--smile-ink)] transition-colors duration-200">
       {/* Full-Width Sticky Navbar */}
       <header className="sticky top-0 z-40 w-full bg-[var(--smile-header-bg)] backdrop-blur border-b border-[var(--smile-line)] shadow-[0_2px_0_var(--smile-green)] text-[var(--smile-ink)]">
-        <div className="w-full max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 flex items-center justify-between gap-4 h-18 py-2">
+        <div className="w-full px-4 sm:px-8 lg:px-12 xl:px-16 flex items-center justify-between gap-4 h-18 py-2">
           <Link
             to="/"
             className="flex items-center gap-3 shrink-0"
@@ -195,7 +195,7 @@ export function PublicLayout() {
 
       {/* Full-Width Academic Footer */}
       <footer className="w-full bg-[#06122e] text-[#a9b9e0] border-t border-[#182d63]">
-        <div className="w-full max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 py-10">
+        <div className="w-full px-4 sm:px-8 lg:px-12 xl:px-16 py-10">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8 items-start">
             <div className="flex items-start gap-4">
               <img

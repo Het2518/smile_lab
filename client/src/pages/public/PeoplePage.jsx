@@ -198,7 +198,7 @@ export function PeoplePage() {
       />
 
       <section className="border-b border-[var(--smile-line)] bg-[var(--smile-bg)]">
-        <div className="w-full max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 py-12 lg:py-16">
+        <div className="w-full px-4 sm:px-8 lg:px-12 xl:px-16 py-12 lg:py-16">
           <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[var(--smile-green-text)]">
             Research Team
           </p>
@@ -212,7 +212,7 @@ export function PeoplePage() {
       </section>
 
       <section className="w-full bg-[var(--smile-bg)] py-12">
-        <div className="w-full max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 space-y-12">
+        <div className="w-full px-4 sm:px-8 lg:px-12 xl:px-16 space-y-12">
           {populatedGroups.length === 0 ? (
             <EmptyState
               title="No profiles published yet"
