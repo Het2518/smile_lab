@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { PageMeta } from '../../components/PageMeta.jsx';
-import { EmptyState, PageSkeleton } from '../../components/Skeleton.jsx';
-import { UncroppedPhoto } from '../../components/UncroppedPhoto.jsx';
+import { EmptyState } from '../../components/Skeleton.jsx';
+import { useBootstrap } from '../../context/BootstrapContext.jsx';
 import { resolveAssetUrl } from '../../services/api.js';
 import { publicApi } from '../../services/endpoints.js';
 
@@ -23,21 +24,17 @@ function formatEventDate(startDate, endDate) {
 }
 
 export function ActivitiesPage() {
-  const [events, setEvents] = useState([]);
+  const { bootstrap } = useBootstrap();
   const [activeType, setActiveType] = useState('all');
-  const [loading, setLoading] = useState(true);
   const gridRef = useRef(null);
 
-  useEffect(() => {
-    let active = true;
-    publicApi
-      .getEvents()
-      .then((res) => active && setEvents(Array.isArray(res) ? res : []))
-      .finally(() => active && setLoading(false));
-    return () => {
-      active = false;
-    };
-  }, []);
+  const { data: events = [] } = useQuery({
+    queryKey: ['events'],
+    queryFn: () => publicApi.getEvents(),
+    initialData: () => bootstrap?.activities || [],
+    initialDataUpdatedAt: 0,
+    staleTime: 3 * 60 * 1000,
+  });
 
   const eventTypes = useMemo(() => {
     const types = new Set();
@@ -75,7 +72,7 @@ export function ActivitiesPage() {
     );
 
     nodes.forEach((el) => {
-      if (el.getBoundingClientRect().top < window.innerHeight * 0.95) {
+      if (el.getBoundingClientRect().top < window.innerHeight * 0.98) {
         el.classList.add('is-visible');
       } else {
         el.classList.remove('is-visible');
@@ -131,36 +128,34 @@ export function ActivitiesPage() {
 
       <section className="bg-[var(--smile-bg)] py-12 lg:py-16">
         <div className="w-full max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12">
-          {loading ? (
-            <PageSkeleton cards={6} />
-          ) : filteredEvents.length === 0 ? (
+          {filteredEvents.length === 0 ? (
             <EmptyState
               title="No activities listed"
               description="Photographs and event summaries will appear here once added."
             />
           ) : (
-            <div
-              ref={gridRef}
-              className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-12"
-            >
+            <div ref={gridRef} className="columns-1 md:columns-2 lg:columns-3 gap-7 space-y-7">
               {filteredEvents.map((ev) => {
                 const imgSrc = resolveAssetUrl(ev.coverImageUrl);
                 const dateText = formatEventDate(ev.startDate, ev.endDate);
 
                 return (
-                  <article key={ev._id} className="reveal-card group">
+                  <article
+                    key={ev._id}
+                    className="reveal-card group break-inside-avoid border border-[var(--smile-line)] bg-[var(--smile-surface)] overflow-hidden"
+                  >
                     {imgSrc && (
-                      <div className="border border-[var(--smile-line)]">
-                        <UncroppedPhoto
+                      <div className="overflow-hidden border-b border-[var(--smile-line)]">
+                        <img
                           src={imgSrc}
                           alt={ev.title}
-                          heightClass="h-60 sm:h-64"
-                          hoverZoom
+                          loading="lazy"
+                          className="w-full h-auto block transition-transform duration-500 group-hover:scale-[1.02]"
                         />
                       </div>
                     )}
 
-                    <div className="pt-4 border-b border-[var(--smile-line-subtle)] pb-5">
+                    <div className="p-5">
                       <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[var(--smile-green-text)]">
                         {[dateText, ev.location].filter(Boolean).join(' · ') || ev.type || 'Activity'}
                       </p>

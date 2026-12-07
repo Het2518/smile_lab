@@ -11,6 +11,9 @@ export function resolveAssetUrl(url) {
   if (url.startsWith('http://') || url.startsWith('https://') || url.startsWith('data:')) {
     return url;
   }
+  if (url.startsWith('/uploads/seed/')) {
+    return url;
+  }
   if (url.startsWith('/uploads/')) {
     return API_ORIGIN ? `${API_ORIGIN}${url}` : url;
   }

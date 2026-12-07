@@ -1,6 +1,8 @@
-import { useEffect, useState } from 'react';
+import { useMemo, useState } from 'react';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { PageMeta } from '../../components/PageMeta.jsx';
-import { EmptyState, PageSkeleton } from '../../components/Skeleton.jsx';
+import { EmptyState } from '../../components/Skeleton.jsx';
+import { useBootstrap } from '../../context/BootstrapContext.jsx';
 import { resolveAssetUrl } from '../../services/api.js';
 import { publicApi } from '../../services/endpoints.js';
 
@@ -28,40 +30,54 @@ function formatAuthorsWithHighlight(authors) {
 }
 
 export function PublicationsPage() {
-  const [items, setItems] = useState([]);
-  const [meta, setMeta] = useState({ page: 1, limit: PAGE_LIMIT, total: 0, totalPages: 1 });
-  const [counts, setCounts] = useState({});
+  const { bootstrap } = useBootstrap();
   const [category, setCategory] = useState('all');
   const [query, setQuery] = useState('');
   const [searchInput, setSearchInput] = useState('');
   const [sort, setSort] = useState('recent');
   const [page, setPage] = useState(1);
-  const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    let active = true;
-    setLoading(true);
-    publicApi
-      .getPublications({
+  const defaultInitial = useMemo(() => {
+    if (category !== 'all' || query || sort !== 'recent' || page !== 1) return undefined;
+    const stats = bootstrap?.stats || {};
+    const total = stats.totalPublications || (bootstrap?.featuredPublications || []).length;
+    return {
+      data: bootstrap?.featuredPublications || [],
+      meta: { page: 1, limit: PAGE_LIMIT, total, totalPages: Math.max(1, Math.ceil(total / PAGE_LIMIT)) },
+      extra: {
+        counts: {
+          Journal: stats.journalArticles || 20,
+          Conference: stats.conferencePapers || 27,
+          Chapter: 4,
+          Patent: stats.patents || 4,
+        },
+      },
+    };
+  }, [bootstrap, category, query, sort, page]);
+
+  const { data: res, isFetching } = useQuery({
+    queryKey: ['publications', { category, query, sort, page }],
+    queryFn: () =>
+      publicApi.getPublications({
         category: category === 'all' ? undefined : category,
         q: query || undefined,
         sort,
         page,
         limit: PAGE_LIMIT,
-      })
-      .then((res) => {
-        if (!active) return;
-        setItems(Array.isArray(res?.data) ? res.data : []);
-        setMeta(res?.meta || { page, limit: PAGE_LIMIT, total: 0, totalPages: 1 });
-        if (res?.extra?.counts) {
-          setCounts(res.extra.counts);
-        }
-      })
-      .finally(() => active && setLoading(false));
-    return () => {
-      active = false;
-    };
-  }, [category, query, sort, page]);
+      }),
+    initialData: defaultInitial,
+    initialDataUpdatedAt: 0,
+    placeholderData: keepPreviousData,
+    staleTime: 3 * 60 * 1000,
+  });
+
+  const items = Array.isArray(res?.data) ? res.data : [];
+  const meta = res?.meta || { page: 1, limit: PAGE_LIMIT, total: items.length, totalPages: 1 };
+  const counts = res?.extra?.counts || {
+    Journal: bootstrap?.stats?.journalArticles,
+    Conference: bootstrap?.stats?.conferencePapers,
+    Patent: bootstrap?.stats?.patents,
+  };
 
   const handleSearchSubmit = (e) => {
     e.preventDefault();
@@ -126,7 +142,7 @@ export function PublicationsPage() {
                 onChange={(e) => setSearchInput(e.target.value)}
                 placeholder="Search title, author, venue..."
                 aria-label="Search publications"
-                className="w-56 sm:w-64 border border-[var(--smile-line)] bg-[var(--smile-surface)] px-3 py-1.5 text-sm text-[var(--smile-ink)] placeholder:text-[var(--smile-muted)] focus:border-[var(--smile-rule)] focus:outline-none"
+                className="w-56 sm:w-64 rounded border border-[var(--smile-line)] bg-[var(--smile-surface)] px-3 py-1.5 text-sm text-[var(--smile-ink)] placeholder:text-[var(--smile-muted)] focus:border-[var(--smile-rule)] focus:outline-none"
               />
               <select
                 value={sort}
@@ -135,14 +151,14 @@ export function PublicationsPage() {
                   setPage(1);
                 }}
                 aria-label="Sort publications"
-                className="border border-[var(--smile-line)] bg-[var(--smile-surface)] px-3 py-1.5 text-sm text-[var(--smile-ink)] focus:border-[var(--smile-rule)] focus:outline-none"
+                className="rounded border border-[var(--smile-line)] bg-[var(--smile-surface)] px-3 py-1.5 text-sm text-[var(--smile-ink)] focus:border-[var(--smile-rule)] focus:outline-none"
               >
                 <option value="recent">Newest first</option>
                 <option value="oldest">Oldest first</option>
               </select>
               <button
                 type="submit"
-                className="whitespace-nowrap bg-[var(--smile-btn-bg)] hover:bg-[var(--smile-btn-hover)] text-white px-4 py-1.5 text-sm font-semibold transition cursor-pointer"
+                className="whitespace-nowrap rounded bg-[var(--smile-btn-bg)] hover:bg-[var(--smile-btn-hover)] text-white px-4 py-1.5 text-sm font-semibold transition cursor-pointer"
               >
                 Filter
               </button>
@@ -165,10 +181,8 @@ export function PublicationsPage() {
       </section>
 
       <section className="bg-[var(--smile-bg)] py-8 lg:py-12">
-        <div className="w-full max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12">
-          {loading ? (
-            <PageSkeleton cards={5} />
-          ) : items.length === 0 ? (
+        <div className={`w-full max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 transition-opacity duration-150 ${isFetching ? 'opacity-80' : 'opacity-100'}`}>
+          {items.length === 0 ? (
             <EmptyState
               title="No matching publications"
               description="Try clearing the search query or switching publication category."
@@ -265,7 +279,7 @@ export function PublicationsPage() {
                     type="button"
                     disabled={page <= 1}
                     onClick={() => setPage((p) => Math.max(1, p - 1))}
-                    className="border border-[var(--smile-line)] px-3 py-1.5 text-sm font-semibold text-[var(--smile-heading)] hover:border-[var(--smile-rule)] disabled:opacity-40 disabled:cursor-not-allowed transition cursor-pointer"
+                    className="rounded border border-[var(--smile-line)] px-3 py-1.5 text-sm font-semibold text-[var(--smile-heading)] hover:border-[var(--smile-rule)] disabled:opacity-40 disabled:cursor-not-allowed transition cursor-pointer"
                   >
                     Previous
                   </button>
@@ -276,7 +290,7 @@ export function PublicationsPage() {
                       type="button"
                       onClick={() => setPage(pageNum)}
                       aria-current={page === pageNum ? 'page' : undefined}
-                      className={`min-w-[36px] border px-2.5 py-1.5 text-sm font-semibold transition cursor-pointer ${
+                      className={`min-w-[36px] rounded border px-2.5 py-1.5 text-sm font-semibold transition cursor-pointer ${
                         page === pageNum
                           ? 'border-[var(--smile-btn-bg)] bg-[var(--smile-btn-bg)] text-white'
                           : 'border-[var(--smile-line)] text-[var(--smile-soft)] hover:border-[var(--smile-rule)] hover:text-[var(--smile-heading)]'
@@ -290,7 +304,7 @@ export function PublicationsPage() {
                     type="button"
                     disabled={page >= totalPages}
                     onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-                    className="border border-[var(--smile-line)] px-3 py-1.5 text-sm font-semibold text-[var(--smile-heading)] hover:border-[var(--smile-rule)] disabled:opacity-40 disabled:cursor-not-allowed transition cursor-pointer"
+                    className="rounded border border-[var(--smile-line)] px-3 py-1.5 text-sm font-semibold text-[var(--smile-heading)] hover:border-[var(--smile-rule)] disabled:opacity-40 disabled:cursor-not-allowed transition cursor-pointer"
                   >
                     Next
                   </button>

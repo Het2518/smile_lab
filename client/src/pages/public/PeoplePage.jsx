@@ -1,7 +1,8 @@
 import { useQuery } from '@tanstack/react-query';
 import { ExternalLink, Mail } from 'lucide-react';
 import { PageMeta } from '../../components/PageMeta.jsx';
-import { EmptyState, PageSkeleton } from '../../components/Skeleton.jsx';
+import { EmptyState } from '../../components/Skeleton.jsx';
+import { useBootstrap } from '../../context/BootstrapContext.jsx';
 import { resolveAssetUrl } from '../../services/api.js';
 import { publicApi } from '../../services/endpoints.js';
 
@@ -30,8 +31,7 @@ function FacultyBlock({ person }) {
         <img
           src={resolveAssetUrl(person.photoUrl)}
           alt={person.name}
-          loading="lazy"
-          className="w-44 aspect-[4/5] object-cover object-top border border-[var(--smile-line)] bg-[var(--smile-surface)]"
+          className="w-44 aspect-[4/5] rounded object-cover object-top border border-[var(--smile-line)] bg-[var(--smile-surface)]"
         />
       )}
 
@@ -88,98 +88,102 @@ function FacultyBlock({ person }) {
   );
 }
 
-function MemberDirectoryRow({ person }) {
+function StudentAcademicCard({ person }) {
   const externalUrl = getExternalProfileUrl(person);
   const links = person.links || {};
   const hasRealPhoto = Boolean(person.photoUrl);
 
   return (
-    <article className="py-4 px-2 sm:px-3 grid grid-cols-1 md:grid-cols-12 gap-3 md:gap-6 items-center hover:bg-[var(--smile-hover)] transition">
-      {/* Column 1: Photo (if verified image exists) + Name & Affiliation */}
-      <div className="md:col-span-4 flex items-center gap-3.5 min-w-0">
+    <article className="border-t-2 border-t-[var(--smile-rule)] border border-[var(--smile-line)] bg-[var(--smile-surface)] p-5 flex flex-col justify-between gap-4">
+      <div>
         {hasRealPhoto && (
           <img
             src={resolveAssetUrl(person.photoUrl)}
             alt={person.name}
             loading="lazy"
-            className="w-12 h-14 object-cover object-top border border-[var(--smile-line)] shrink-0"
+            className="w-24 h-28 rounded object-cover object-top border border-[var(--smile-line)] mb-4"
           />
         )}
-        <div className="min-w-0">
-          <h3 className="font-display font-bold text-base text-[var(--smile-heading)]">
-            {externalUrl ? (
-              <a
-                href={externalUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="hover:text-[var(--smile-green-text)] transition underline-offset-2 hover:underline"
-              >
-                {person.name}
-              </a>
-            ) : (
-              person.name
-            )}
-          </h3>
-          {person.affiliation && (
-            <p className="text-xs text-[var(--smile-muted)] truncate">{person.affiliation}</p>
+
+        <h3 className="font-display font-bold text-lg text-[var(--smile-heading)] leading-snug">
+          {externalUrl ? (
+            <a
+              href={externalUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hover:text-[var(--smile-green-text)] transition hover:underline underline-offset-2"
+            >
+              {person.name}
+            </a>
+          ) : (
+            person.name
+          )}
+        </h3>
+
+        <p className="text-xs font-semibold text-[var(--smile-green-text)] mt-1">
+          {person.designation}
+        </p>
+
+        {person.affiliation && (
+          <p className="text-xs text-[var(--smile-muted)] mt-1 leading-relaxed">
+            {person.affiliation}
+          </p>
+        )}
+
+        {person.researchInterests?.length > 0 && (
+          <p className="text-xs text-[var(--smile-soft)] mt-3 leading-relaxed">
+            {person.researchInterests.join(' · ')}
+          </p>
+        )}
+      </div>
+
+      {(links.linkedin || links.website || links.github) && (
+        <div className="pt-3 border-t border-[var(--smile-line)] flex flex-wrap gap-4 text-xs font-semibold">
+          {links.linkedin && (
+            <a
+              href={links.linkedin}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-[var(--smile-green-text)] hover:underline"
+            >
+              LinkedIn ↗
+            </a>
+          )}
+          {links.website && (
+            <a
+              href={links.website}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-[var(--smile-green-text)] hover:underline"
+            >
+              Portfolio ↗
+            </a>
+          )}
+          {links.github && (
+            <a
+              href={links.github}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-[var(--smile-heading)] hover:underline"
+            >
+              GitHub ↗
+            </a>
           )}
         </div>
-      </div>
-
-      {/* Column 2: Designation */}
-      <div className="md:col-span-3 text-sm font-medium text-[var(--smile-soft)]">
-        {person.designation}
-      </div>
-
-      {/* Column 3: Research Interests (only when present) */}
-      <div className="md:col-span-3 text-xs text-[var(--smile-soft)] leading-relaxed">
-        {person.researchInterests?.length > 0 ? person.researchInterests.join(' · ') : '—'}
-      </div>
-
-      {/* Column 4: Verified External Links */}
-      <div className="md:col-span-2 flex flex-wrap md:justify-end gap-3 text-xs font-semibold">
-        {links.linkedin && (
-          <a
-            href={links.linkedin}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-[var(--smile-green-text)] hover:underline"
-          >
-            LinkedIn ↗
-          </a>
-        )}
-        {links.website && (
-          <a
-            href={links.website}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-[var(--smile-green-text)] hover:underline"
-          >
-            Portfolio ↗
-          </a>
-        )}
-        {links.github && (
-          <a
-            href={links.github}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-[var(--smile-heading)] hover:underline"
-          >
-            GitHub ↗
-          </a>
-        )}
-      </div>
+      )}
     </article>
   );
 }
 
 export function PeoplePage() {
-  const { data: people = [], isLoading } = useQuery({
+  const { bootstrap } = useBootstrap();
+  const { data: people = [] } = useQuery({
     queryKey: ['researchers'],
     queryFn: () => publicApi.getResearchers(),
+    initialData: () => bootstrap?.researchers || [],
+    initialDataUpdatedAt: 0,
+    staleTime: 3 * 60 * 1000,
   });
-
-  if (isLoading) return <PageSkeleton />;
 
   const populatedGroups = SPEECH_LAB_CATEGORIES.map((group) => ({
     ...group,
@@ -217,7 +221,7 @@ export function PeoplePage() {
           ) : (
             populatedGroups.map((group) => (
               <div key={group.key}>
-                <h2 className="font-display text-xl sm:text-2xl font-bold text-[var(--smile-heading)] pb-2.5 border-b-2 border-[var(--smile-rule)] mb-2">
+                <h2 className="font-display text-xl sm:text-2xl font-bold text-[var(--smile-heading)] pb-2.5 border-b-2 border-[var(--smile-rule)] mb-6">
                   {group.label}
                 </h2>
 
@@ -228,18 +232,10 @@ export function PeoplePage() {
                     ))}
                   </div>
                 ) : (
-                  <div>
-                    <div className="hidden md:grid grid-cols-12 gap-6 px-3 py-2.5 text-[11px] font-bold uppercase tracking-[0.15em] text-[var(--smile-muted)] border-b border-[var(--smile-line)]">
-                      <span className="col-span-4">Name</span>
-                      <span className="col-span-3">Role</span>
-                      <span className="col-span-3">Research Focus</span>
-                      <span className="col-span-2 text-right">Profiles</span>
-                    </div>
-                    <div className="divide-y divide-[var(--smile-line-subtle)] border-b border-[var(--smile-line)]">
-                      {group.members.map((member) => (
-                        <MemberDirectoryRow key={member._id} person={member} />
-                      ))}
-                    </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+                    {group.members.map((member) => (
+                      <StudentAcademicCard key={member._id} person={member} />
+                    ))}
                   </div>
                 )}
               </div>

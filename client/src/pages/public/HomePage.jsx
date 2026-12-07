@@ -2,57 +2,18 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react';
 import { PageMeta } from '../../components/PageMeta.jsx';
-import { PageSkeleton } from '../../components/Skeleton.jsx';
-import { UncroppedPhoto } from '../../components/UncroppedPhoto.jsx';
 import { useBootstrap } from '../../context/BootstrapContext.jsx';
 import { resolveAssetUrl } from '../../services/api.js';
 
-const DEFAULT_SLIDES = [
-  {
-    imageUrl: '/uploads/seed/g3.jpg',
-    title: 'AI for Healthcare, Biosignals & Rehabilitation',
-    caption: '47th IEEE EMBS International Conference (EMBC 2025), Copenhagen, Denmark',
-    ctaLabel: 'Explore Research & Projects',
-    ctaHref: '/research',
-  },
-  {
-    imageUrl: '/uploads/seed/g5.jpg',
-    title: 'Brain-Computer Interfaces & Wearable Sensing',
-    caption: 'Wearable EEG and multi-channel neuromuscular telemetry systems',
-    ctaLabel: 'Openings',
-    ctaHref: '/openings',
-  },
-  {
-    imageUrl: '/uploads/seed/g4.jpg',
-    title: 'International Research Collaboration',
-    caption: 'SMILE Lab researchers at IEEE EMBC 2025, Copenhagen',
-    ctaLabel: 'People',
-    ctaHref: '/people',
-  },
-  {
-    imageUrl: '/uploads/seed/g1.jpg',
-    title: 'National AI & Computational Thinking Initiatives',
-    caption: 'Launch of the CT & AI Curriculum for Classes III–VIII, Vigyan Bhawan, New Delhi',
-    ctaLabel: 'News',
-    ctaHref: '/news',
-  },
-  {
-    imageUrl: '/uploads/seed/g2.jpg',
-    title: 'Translational Biomedical Research',
-    caption: 'Connecting physiological signal intelligence with clinical diagnostics',
-    ctaLabel: 'Publications',
-    ctaHref: '/publications',
-  },
-];
-
 export function HomePage() {
-  const { bootstrap, isLoading } = useBootstrap();
+  const { bootstrap } = useBootstrap();
   const [slideIdx, setSlideIdx] = useState(0);
   const [paused, setPaused] = useState(false);
+  const [portraitMap, setPortraitMap] = useState({});
 
   const settings = bootstrap?.settings;
   const hero = settings?.hero || {};
-  const slides = hero.slides?.length > 0 ? hero.slides : DEFAULT_SLIDES;
+  const slides = hero.slides || [];
 
   useEffect(() => {
     if (paused || slides.length <= 1) return undefined;
@@ -67,10 +28,6 @@ export function HomePage() {
     return () => clearInterval(timer);
   }, [paused, slides.length]);
 
-  if (isLoading || !bootstrap) {
-    return <PageSkeleton />;
-  }
-
   const {
     researchAreas = [],
     featuredPublications = [],
@@ -81,25 +38,32 @@ export function HomePage() {
 
   const about = settings?.about || {};
   const pi = researchers.find((r) => r.category === 'faculty') || researchers[0];
-  const currentSlide = slides[slideIdx % slides.length] || slides[0];
+  const currentSlide = slides[slideIdx % Math.max(1, slides.length)] || slides[0];
   const highlights = latestNews.slice(0, 5);
   const opening = settings?.openingBanner;
 
   const goPrev = () => setSlideIdx((prev) => (prev - 1 + slides.length) % slides.length);
   const goNext = () => setSlideIdx((prev) => (prev + 1) % slides.length);
 
+  const handleImageLoad = (idx, e) => {
+    const img = e.currentTarget;
+    if (img.naturalWidth && img.naturalHeight) {
+      const isPortrait = img.naturalHeight > img.naturalWidth * 1.05;
+      setPortraitMap((prev) => (prev[idx] === isPortrait ? prev : { ...prev, [idx]: isPortrait }));
+    }
+  };
+
   return (
     <>
       <PageMeta />
 
-      {/* 1. FULL-WIDTH ACADEMIC HERO SLIDESHOW (100% UNCROPPED PHOTOGRAPHY) */}
+      {/* 1. ACADEMIC HERO SHOWCASE */}
       <section
         aria-label="SMILE Lab Showcase"
         className="w-full bg-[#06122e] text-white border-b border-[#182d63]"
       >
         <div className="w-full max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 py-10 lg:py-12">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
-            {/* Editorial Title & Navigation Controls */}
             <div className="lg:col-span-5 space-y-5">
               <p className="text-[11px] sm:text-xs font-bold tracking-[0.18em] text-[#9be06a] uppercase">
                 {settings?.institution || 'Dhirubhai Ambani University (formerly DA-IICT), Gandhinagar'}
@@ -114,7 +78,7 @@ export function HomePage() {
               <div className="flex flex-wrap items-center gap-5 pt-1">
                 <Link
                   to={currentSlide?.ctaHref || '/research'}
-                  className="inline-flex items-center gap-2 min-h-[42px] px-5 bg-[var(--smile-green)] hover:opacity-95 text-white font-semibold text-sm transition"
+                  className="inline-flex items-center gap-2 min-h-[42px] px-5 bg-[var(--smile-green)] hover:opacity-95 text-white font-semibold text-sm transition rounded"
                 >
                   {currentSlide?.ctaLabel || 'Explore Research & Projects'}
                   <ArrowRight className="w-4 h-4" />
@@ -150,7 +114,7 @@ export function HomePage() {
                       type="button"
                       onClick={goPrev}
                       aria-label="Previous slide"
-                      className="w-8 h-8 border border-[#2a4382] hover:border-white text-white flex items-center justify-center transition cursor-pointer"
+                      className="w-8 h-8 rounded border border-[#2a4382] hover:border-white text-white flex items-center justify-center transition cursor-pointer"
                     >
                       <ChevronLeft className="w-4 h-4" />
                     </button>
@@ -158,7 +122,7 @@ export function HomePage() {
                       type="button"
                       onClick={goNext}
                       aria-label="Next slide"
-                      className="w-8 h-8 border border-[#2a4382] hover:border-white text-white flex items-center justify-center transition cursor-pointer"
+                      className="w-8 h-8 rounded border border-[#2a4382] hover:border-white text-white flex items-center justify-center transition cursor-pointer"
                     >
                       <ChevronRight className="w-4 h-4" />
                     </button>
@@ -166,7 +130,7 @@ export function HomePage() {
                       type="button"
                       onClick={() => setPaused((p) => !p)}
                       aria-label={paused ? 'Resume slideshow' : 'Pause slideshow'}
-                      className="inline-flex items-center gap-1.5 px-2.5 h-8 border border-[#2a4382] hover:border-white text-xs font-medium text-white cursor-pointer"
+                      className="inline-flex items-center gap-1.5 px-2.5 h-8 rounded border border-[#2a4382] hover:border-white text-xs font-medium text-white cursor-pointer"
                     >
                       {paused ? <Play className="w-3 h-3" /> : <Pause className="w-3 h-3" />}
                       {paused ? 'Play' : 'Pause'}
@@ -176,27 +140,70 @@ export function HomePage() {
               )}
             </div>
 
-            {/* Uncropped Photography Viewport */}
+            {/* Clean Orientation-Aware Stage (No Blurred Gutters) */}
             <div className="lg:col-span-7">
-              <div className="relative w-full h-[300px] sm:h-[380px] lg:h-[430px] border border-[#1a2f64] bg-[#09173b] overflow-hidden">
-                {slides.map((slide, idx) => (
-                  <div
-                    key={`${slide.imageUrl}-${idx}`}
-                    className={`absolute inset-0 transition-opacity duration-500 ${
-                      idx === slideIdx ? 'opacity-100 z-10' : 'opacity-0 z-0 pointer-events-none'
-                    }`}
-                    aria-hidden={idx !== slideIdx}
-                  >
-                    <UncroppedPhoto
-                      src={resolveAssetUrl(slide.imageUrl)}
-                      alt={slide.title || hero.heading || 'SMILE Lab slide'}
-                      heightClass="h-full"
-                      darkStage
-                      loading={idx === 0 ? 'eager' : 'lazy'}
-                    />
-                  </div>
-                ))}
+              <div className="relative w-full aspect-[16/10] max-h-[430px] rounded-lg border border-[#1d346e] bg-[#0a1b47] overflow-hidden">
+                {slides.map((slide, idx) => {
+                  const isActive = idx === slideIdx;
+                  const isPortrait = Boolean(portraitMap[idx]);
+
+                  return (
+                    <div
+                      key={`${slide.imageUrl}-${idx}`}
+                      className={`absolute inset-0 transition-opacity duration-500 ${
+                        isActive ? 'opacity-100 z-10' : 'opacity-0 z-0 pointer-events-none'
+                      }`}
+                      aria-hidden={!isActive}
+                    >
+                      {isPortrait ? (
+                        <div className="grid grid-cols-12 h-full w-full bg-[#0b1d4a]">
+                          <div className="col-span-5 sm:col-span-6 h-full bg-[#081538] overflow-hidden">
+                            <img
+                              src={resolveAssetUrl(slide.imageUrl)}
+                              alt={slide.title || hero.heading || 'SMILE Lab slide'}
+                              loading={idx === 0 ? 'eager' : 'lazy'}
+                              onLoad={(e) => handleImageLoad(idx, e)}
+                              className="w-full h-full object-cover object-top"
+                            />
+                          </div>
+                          <div className="col-span-7 sm:col-span-6 p-5 sm:p-7 flex flex-col justify-between border-l border-[#1d346e]">
+                            <div>
+                              <span className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#9be06a]">
+                                SMILE Lab Highlight
+                              </span>
+                              <h2 className="mt-2 font-display text-lg sm:text-xl font-bold text-white leading-snug">
+                                {slide.title}
+                              </h2>
+                              {slide.caption && (
+                                <p className="mt-2.5 text-xs sm:text-sm text-[#c4d2f2] leading-relaxed">
+                                  {slide.caption}
+                                </p>
+                              )}
+                            </div>
+                            {slide.ctaHref && (
+                              <Link
+                                to={slide.ctaHref}
+                                className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-[#9be06a] hover:underline"
+                              >
+                                {slide.ctaLabel || 'Learn more'} →
+                              </Link>
+                            )}
+                          </div>
+                        </div>
+                      ) : (
+                        <img
+                          src={resolveAssetUrl(slide.imageUrl)}
+                          alt={slide.title || hero.heading || 'SMILE Lab slide'}
+                          loading={idx === 0 ? 'eager' : 'lazy'}
+                          onLoad={(e) => handleImageLoad(idx, e)}
+                          className="w-full h-full object-cover object-[center_20%]"
+                        />
+                      )}
+                    </div>
+                  );
+                })}
               </div>
+
               {currentSlide?.title && (
                 <p className="mt-2.5 text-xs text-[#9cb0df] flex items-center justify-between gap-4">
                   <span>{currentSlide.title}</span>
@@ -210,7 +217,7 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* 2. MERGED ABOUT SECTION — CLEAN ACADEMIC PROSE */}
+      {/* 2. MERGED ABOUT SECTION */}
       <section className="w-full bg-[var(--smile-bg)] py-14">
         <div className="w-full max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
           <div className="lg:col-span-7 space-y-6">
@@ -286,7 +293,7 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* 3. RESEARCH AREAS — CLEAN EDITORIAL GRID */}
+      {/* 3. RESEARCH FOCUS */}
       <section className="w-full bg-[var(--smile-surface)] border-y border-[var(--smile-line)] py-14">
         <div className="w-full max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12">
           <div className="flex flex-wrap items-baseline justify-between gap-4 mb-8">
@@ -319,7 +326,7 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* 4. PRINCIPAL INVESTIGATOR — CLEAN HORIZONTAL PROFILE */}
+      {/* 4. PRINCIPAL INVESTIGATOR */}
       {pi && (
         <section className="w-full bg-[var(--smile-bg)] py-14">
           <div className="w-full max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12">
@@ -328,7 +335,7 @@ export function HomePage() {
                 <img
                   src={resolveAssetUrl(pi.photoUrl)}
                   alt={pi.name}
-                  className="w-40 aspect-[4/5] object-cover object-top border border-[var(--smile-line)]"
+                  className="w-40 aspect-[4/5] rounded object-cover object-top border border-[var(--smile-line)]"
                 />
               )}
               <div>
@@ -375,7 +382,7 @@ export function HomePage() {
         </section>
       )}
 
-      {/* 5. RECENT NEWS & PUBLICATIONS — TWO CLEAN HAIRLINE LISTS */}
+      {/* 5. RECENT NEWS & PUBLICATIONS */}
       <section className="w-full bg-[var(--smile-surface)] border-y border-[var(--smile-line)] py-14">
         <div className="w-full max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 grid grid-cols-1 lg:grid-cols-2 gap-12">
           <div>
@@ -468,7 +475,7 @@ export function HomePage() {
           </div>
           <Link
             to="/openings"
-            className="inline-flex items-center gap-2 min-h-[44px] px-5 bg-[var(--smile-green)] text-white font-semibold text-sm hover:opacity-95 shrink-0"
+            className="inline-flex items-center gap-2 min-h-[44px] px-5 rounded bg-[var(--smile-green)] text-white font-semibold text-sm hover:opacity-95 shrink-0"
           >
             View Openings &amp; Apply <ArrowRight className="w-4 h-4" />
           </Link>

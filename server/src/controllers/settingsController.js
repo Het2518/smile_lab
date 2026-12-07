@@ -83,6 +83,7 @@ export async function getPublicBootstrap(_req, res, next) {
       Researcher.countDocuments({ isVisible: true }),
     ]);
 
+    res.set('Cache-Control', 'public, max-age=60, stale-while-revalidate=300');
     sendSuccess(res, {
       settings,
       navigation: { header: headerNav, footer: footerNav },
@@ -260,6 +261,7 @@ export async function deleteHomepageSection(req, res, next) {
       req,
     });
 
+    res.set('Cache-Control', 'public, max-age=60, stale-while-revalidate=300');
     sendSuccess(res, { deleted: true });
   } catch (err) {
     next(err);
@@ -339,6 +341,7 @@ export async function deleteNavigation(req, res, next) {
       summary: `Deleted navigation link "${deleted.label}"`,
       req,
     });
+    res.set('Cache-Control', 'public, max-age=60, stale-while-revalidate=300');
     sendSuccess(res, { deleted: true });
   } catch (err) {
     next(err);

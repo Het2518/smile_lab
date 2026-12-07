@@ -1,7 +1,8 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { PageMeta } from '../../components/PageMeta.jsx';
-import { EmptyState, PageSkeleton } from '../../components/Skeleton.jsx';
-import { UncroppedPhoto } from '../../components/UncroppedPhoto.jsx';
+import { EmptyState } from '../../components/Skeleton.jsx';
+import { useBootstrap } from '../../context/BootstrapContext.jsx';
 import { resolveAssetUrl } from '../../services/api.js';
 import { publicApi } from '../../services/endpoints.js';
 
@@ -66,20 +67,18 @@ function TickerColumn({ title, eyebrow, items, accentColor, emptyText }) {
 }
 
 export function NewsEventsPage() {
-  const [items, setItems] = useState([]);
+  const { bootstrap } = useBootstrap();
   const [expandedId, setExpandedId] = useState(null);
-  const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    let active = true;
-    publicApi
-      .getNews({ limit: 50 })
-      .then((res) => active && setItems(Array.isArray(res?.data) ? res.data : []))
-      .finally(() => active && setLoading(false));
-    return () => {
-      active = false;
-    };
-  }, []);
+  const { data: res } = useQuery({
+    queryKey: ['news', { limit: 50 }],
+    queryFn: () => publicApi.getNews({ limit: 50 }),
+    initialData: () => ({ data: bootstrap?.latestNews || [] }),
+    initialDataUpdatedAt: 0,
+    staleTime: 3 * 60 * 1000,
+  });
+
+  const items = useMemo(() => (Array.isArray(res?.data) ? res.data : []), [res]);
 
   const { announcements, latestNews, achievements } = useMemo(() => {
     const ann = [];
@@ -126,9 +125,7 @@ export function NewsEventsPage() {
 
       <section className="bg-[var(--smile-surface)] py-10 lg:py-14">
         <div className="w-full max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12">
-          {loading ? (
-            <PageSkeleton cards={3} />
-          ) : items.length === 0 ? (
+          {items.length === 0 ? (
             <EmptyState
               title="No bulletins posted yet"
               description="Announcements, latest news, and achievements will appear here once published."
@@ -163,13 +160,12 @@ export function NewsEventsPage() {
                       return (
                         <article key={item._id} className="py-6">
                           {coverSrc && (
-                            <div className="mb-4 border border-[var(--smile-line)]">
-                              <UncroppedPhoto
-                                src={coverSrc}
-                                alt={item.title}
-                                heightClass="h-60 sm:h-72"
-                              />
-                            </div>
+                            <img
+                              src={coverSrc}
+                              alt={item.title}
+                              loading="lazy"
+                              className="w-auto max-w-full max-h-[380px] rounded border border-[var(--smile-line)] mb-4 block"
+                            />
                           )}
                           <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[var(--smile-green-text)]">
                             {item.dateLabel || new Date(item.publishedAt || Date.now()).toLocaleDateString()}

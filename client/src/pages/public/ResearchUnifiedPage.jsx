@@ -1,17 +1,16 @@
 import { useEffect, useMemo, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { useSearchParams } from 'react-router-dom';
 import { PageMeta } from '../../components/PageMeta.jsx';
-import { EmptyState, PageSkeleton } from '../../components/Skeleton.jsx';
-import { UncroppedPhoto } from '../../components/UncroppedPhoto.jsx';
+import { EmptyState } from '../../components/Skeleton.jsx';
+import { useBootstrap } from '../../context/BootstrapContext.jsx';
 import { resolveAssetUrl } from '../../services/api.js';
 import { publicApi } from '../../services/endpoints.js';
 
 export function ResearchUnifiedPage() {
+  const { bootstrap } = useBootstrap();
   const [searchParams, setSearchParams] = useSearchParams();
-  const [areas, setAreas] = useState([]);
-  const [projects, setProjects] = useState([]);
   const [activeSlug, setActiveSlug] = useState(searchParams.get('area') || 'all');
-  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     const paramArea = searchParams.get('area');
@@ -20,19 +19,23 @@ export function ResearchUnifiedPage() {
     }
   }, [searchParams]);
 
-  useEffect(() => {
-    let active = true;
-    Promise.all([publicApi.getResearchAreas(), publicApi.getProjects({ limit: 50 })])
-      .then(([areaList, projectRes]) => {
-        if (!active) return;
-        setAreas(Array.isArray(areaList) ? areaList : []);
-        setProjects(Array.isArray(projectRes?.data) ? projectRes.data : []);
-      })
-      .finally(() => active && setLoading(false));
-    return () => {
-      active = false;
-    };
-  }, []);
+  const { data: areas = [] } = useQuery({
+    queryKey: ['research-areas'],
+    queryFn: () => publicApi.getResearchAreas(),
+    initialData: () => bootstrap?.researchAreas || [],
+    initialDataUpdatedAt: 0,
+    staleTime: 3 * 60 * 1000,
+  });
+
+  const { data: projectRes } = useQuery({
+    queryKey: ['projects', { limit: 50 }],
+    queryFn: () => publicApi.getProjects({ limit: 50 }),
+    initialData: () => ({ data: bootstrap?.featuredProjects || [] }),
+    initialDataUpdatedAt: 0,
+    staleTime: 3 * 60 * 1000,
+  });
+
+  const projects = useMemo(() => (Array.isArray(projectRes?.data) ? projectRes.data : []), [projectRes]);
 
   const handleTabChange = (slug) => {
     setActiveSlug(slug);
@@ -129,9 +132,7 @@ export function ResearchUnifiedPage() {
 
       <section className="bg-[var(--smile-surface)] py-12 lg:py-16">
         <div className="w-full max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 space-y-12">
-          {loading ? (
-            <PageSkeleton cards={4} />
-          ) : visibleAreas.length === 0 ? (
+          {visibleAreas.length === 0 ? (
             <EmptyState
               title="No research themes found"
               description="Published research domains and projects will appear here once added."
@@ -190,11 +191,12 @@ export function ResearchUnifiedPage() {
                       </div>
 
                       {coverSrc && (
-                        <figure className="lg:col-span-5">
-                          <UncroppedPhoto
+                        <figure className="lg:col-span-5 flex flex-col items-center lg:items-end">
+                          <img
                             src={coverSrc}
                             alt={area.title}
-                            heightClass="h-60 sm:h-64 border border-[var(--smile-line)]"
+                            loading="lazy"
+                            className="w-auto max-w-full max-h-[360px] rounded border border-[var(--smile-line)] block"
                           />
                           {area.shortTitle && (
                             <figcaption className="mt-2 text-xs text-[var(--smile-muted)]">
@@ -267,11 +269,12 @@ export function ResearchUnifiedPage() {
                                 </div>
 
                                 {projCover && (
-                                  <div className="md:col-span-3">
-                                    <UncroppedPhoto
+                                  <div className="md:col-span-3 flex md:justify-end">
+                                    <img
                                       src={projCover}
                                       alt={project.title}
-                                      heightClass="h-36 border border-[var(--smile-line)]"
+                                      loading="lazy"
+                                      className="w-auto max-w-full max-h-40 rounded border border-[var(--smile-line)] block"
                                     />
                                   </div>
                                 )}

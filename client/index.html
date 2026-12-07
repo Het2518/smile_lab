@@ -8,6 +8,16 @@
       name="description"
       content="Signal and Medical Image Learning Lab (SMILe Lab) at Dhirubhai Ambani University (formerly DA-IICT), Gandhinagar, Gujarat, India."
     />
+    <script>
+      (function () {
+        try {
+          var mode = localStorage.getItem('smile_theme_mode');
+          if (mode === 'dark' || mode === 'light') {
+            document.documentElement.setAttribute('data-theme', mode);
+          }
+        } catch (e) {}
+      })();
+    </script>
     <link rel="icon" type="image/png" href="/logo.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />

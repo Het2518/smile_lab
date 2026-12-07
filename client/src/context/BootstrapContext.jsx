@@ -1,10 +1,24 @@
 /* eslint-disable react-refresh/only-export-components */
 import { createContext, useContext, useEffect, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { publicApi } from '../services/endpoints.js';
+import { FALLBACK_BOOTSTRAP } from '../data/fallbackBootstrap.js';
 import { resolveAssetUrl } from '../services/api.js';
+import { publicApi } from '../services/endpoints.js';
 
+const BOOTSTRAP_CACHE_KEY = 'smile_bootstrap_cache_v2';
 const BootstrapContext = createContext(null);
+
+function readCachedBootstrap() {
+  if (typeof window === 'undefined') return FALLBACK_BOOTSTRAP;
+  try {
+    const raw = window.localStorage.getItem(BOOTSTRAP_CACHE_KEY);
+    if (!raw) return FALLBACK_BOOTSTRAP;
+    const parsed = JSON.parse(raw);
+    return parsed?.settings ? parsed : FALLBACK_BOOTSTRAP;
+  } catch {
+    return FALLBACK_BOOTSTRAP;
+  }
+}
 
 export function BootstrapProvider({ children }) {
   const queryClient = useQueryClient();
@@ -17,9 +31,20 @@ export function BootstrapProvider({ children }) {
 
   const query = useQuery({
     queryKey: ['public-bootstrap'],
-    queryFn: publicApi.getBootstrap,
-    staleTime: 60 * 1000,
-    retry: 2,
+    queryFn: async () => {
+      const fresh = await publicApi.getBootstrap();
+      try {
+        window.localStorage.setItem(BOOTSTRAP_CACHE_KEY, JSON.stringify(fresh));
+      } catch {
+        // Ignore storage quota errors
+      }
+      return fresh;
+    },
+    initialData: readCachedBootstrap,
+    initialDataUpdatedAt: 0,
+    staleTime: 3 * 60 * 1000,
+    gcTime: 30 * 60 * 1000,
+    retry: 1,
   });
 
   useEffect(() => {
@@ -63,7 +88,8 @@ export function BootstrapProvider({ children }) {
     <BootstrapContext.Provider
       value={{
         ...query,
-        bootstrap: query.data,
+        isLoading: false,
+        bootstrap: query.data || FALLBACK_BOOTSTRAP,
         themeMode,
         toggleTheme,
         refreshBootstrap,
